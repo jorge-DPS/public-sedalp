@@ -81,7 +81,7 @@ onBeforeUnmount(() => { observer?.disconnect(); map?.remove(); drawn.clear(); })
 
 <template>
   <div class="relative isolate min-w-0 bg-surface-soft">
-    <div ref="host" class="public-territory-map w-full" :class="compact ? 'h-[420px]' : 'h-[480px] sm:h-[620px]'" role="region" aria-label="Mapa interactivo de las capas publicadas de La Paz" />
+    <div ref="host" class="public-territory-map w-full" :class="compact ? 'h-[520px]' : 'h-[595px] sm:h-[750px]'" role="region" aria-label="Mapa interactivo de las capas publicadas de La Paz" />
     <p v-if="tileError" role="status" class="absolute bottom-8 left-3 right-3 z-[500] max-w-md rounded-lg bg-white/95 px-3 py-2 text-xs text-body shadow-soft">
       El mapa base no pudo cargar algunas imágenes. Las capas publicadas siguen disponibles.
     </p>
@@ -98,4 +98,3 @@ onBeforeUnmount(() => { observer?.disconnect(); map?.remove(); drawn.clear(); })
 }
 .public-territory-map :deep(.leaflet-control-attribution) { font-size: 10px; }
 </style>
-

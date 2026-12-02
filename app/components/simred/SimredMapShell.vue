@@ -17,15 +17,14 @@ onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
-  <div ref="container" :class="compact ? 'min-h-[480px]' : 'min-h-[620px]'">
+  <div ref="container" :class="compact ? 'min-h-[520px]' : 'min-h-[595px] sm:min-h-[750px]'">
     <ClientOnly>
       <LazySimredMapViewer v-if="visible" :compact="compact" />
-      <div v-else class="flex min-h-[480px] items-center justify-center bg-surface-soft p-8 text-sm text-muted" role="status">Preparando el visor territorial…</div>
+      <div v-else class="flex items-center justify-center bg-surface-soft p-8 text-sm text-muted" :class="compact ? 'min-h-[520px]' : 'min-h-[595px] sm:min-h-[750px]'" role="status">Preparando el visor territorial…</div>
       <template #fallback>
-        <div class="flex min-h-[480px] items-center justify-center bg-surface-soft p-8 text-sm text-muted" role="status">Cargando el visor territorial…</div>
+        <div class="flex items-center justify-center bg-surface-soft p-8 text-sm text-muted" :class="compact ? 'min-h-[520px]' : 'min-h-[595px] sm:min-h-[750px]'" role="status">Cargando el visor territorial…</div>
       </template>
     </ClientOnly>
-    <noscript><p class="p-4 text-sm">Activa JavaScript para explorar el mapa interactivo.</p></noscript>
+    <noscript class="block p-4 text-sm">Activa JavaScript para explorar el mapa interactivo.</noscript>
   </div>
 </template>
-
