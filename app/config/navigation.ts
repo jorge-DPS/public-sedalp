@@ -13,11 +13,11 @@ export const mainNavigation: NavigationItem[] = [
     to: '/asistencia-tecnica',
   },  
   {
-    label: 'Comunicación',
+    label: 'Noticias',
     to: '/news',
   },
   {
     label: 'SIMRED',
-    to: '/#simred',
+    to: '/simred',
   },
 ];

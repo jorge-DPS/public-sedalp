@@ -1,51 +1,28 @@
 <script setup lang="ts">
+import { ArrowRight } from "@lucide/vue";
 import { assistanceItems } from "~/data/assistance";
 
-const featuredImages = [
-  "/images/assistance/assistance-04.webp",
-  "/images/assistance/assistance-11.webp",
-  "/images/assistance/assistance-15.webp",
-];
-
-const featuredAssistance = computed(() =>
-  assistanceItems.slice(0, 3).map((item, index) => ({
-    ...item,
-    image: featuredImages[index] ?? item.image,
-  }))
-);
+const featuredAssistance = assistanceItems.slice(0, 3);
 </script>
 
 <template>
-  <section id="asistencia-tecnica" class="scroll-mt-24 bg-white py-16 lg:py-20" aria-labelledby="home-assistance-title">
+  <section id="asistencia-tecnica" class="section-spacing scroll-mt-20 bg-white" aria-labelledby="home-assistance-title">
     <AppContainer>
-      <div class="grid gap-10 lg:grid-cols-[0.85fr_repeat(3,1fr)] lg:items-start lg:gap-6">
-        <!-- Columna informativa lateral -->
-        <div class="flex flex-col justify-between pr-2 lg:pr-6">
-          <div>
-            <span class="section-kicker">Acompañamiento Territorial</span>
-            <h2 id="home-assistance-title" class="mt-2 text-2xl font-bold tracking-tight text-heading sm:text-3xl lg:text-[2.25rem]">
-              Asistencia Técnica
-            </h2>
-            <p class="mt-4 text-sm leading-relaxed text-body">
-              Brindamos acompañamiento técnico especializado a gobiernos municipales y regionales en planificación, gestión financiera, institucional y ejecución de proyectos para una administración autónoma eficiente y transparente.
-            </p>
-          </div>
-
-          <div class="mt-8 pt-2">
-            <NuxtLink
-              to="/asistencia-tecnica"
-              class="group inline-flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-brand-navy transition-colors hover:text-brand-copper"
-            >
-              <span>Ver todos los servicios</span>
-              <span class="flex size-7 items-center justify-center rounded-full bg-brand-cream text-brand-copper transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-            </NuxtLink>
-          </div>
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div class="max-w-2xl">
+          <h2 id="home-assistance-title" class="text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">Asistencia técnica</h2>
+          <p class="mt-3 text-sm leading-7 text-body sm:text-base">
+            Brindamos acompañamiento técnico a gobiernos municipales y regionales en planificación, gestión financiera e institucional y ejecución de proyectos.
+          </p>
         </div>
+        <NuxtLink to="/asistencia-tecnica" class="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-button text-sm font-semibold text-brand-navy underline-offset-4 hover:underline">
+          Ver todos los materiales
+          <ArrowRight :size="17" :stroke-width="1.75" aria-hidden="true" />
+        </NuxtLink>
+      </div>
 
-        <!-- Tarjetas destacadas de servicios -->
-        <div v-for="item in featuredAssistance" :key="item.id">
-          <AssistanceImageCard :item="item" preview />
-        </div>
+      <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:mt-8 lg:grid-cols-3">
+        <AssistanceImageCard v-for="item in featuredAssistance" :key="item.id" :item="item" preview />
       </div>
     </AppContainer>
   </section>

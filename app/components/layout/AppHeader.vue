@@ -1,101 +1,113 @@
 <script setup lang="ts">
+import { ArrowUpRight, Menu, X } from "@lucide/vue";
 import { mainNavigation } from "~/config/navigation";
 
 const route = useRoute();
-const { isMenuOpen, isScrolled, closeMenu, toggleMenu } = useHeader();
+const { isNavigationReady, isMenuOpen, isScrolled, closeMenu, toggleMenu } = useHeader();
+const menuToggle = ref<HTMLButtonElement>();
+const navigationId = useId();
 
-const isActive = (to: string) => {
-  if (to === "/") return route.path === "/";
-  if (to.startsWith("/#")) return false;
-  return route.path.startsWith(to);
-};
+function isActive(to: string): boolean {
+  return route.path === to || (to !== "/" && route.path.startsWith(to + "/"));
+}
 
-watch(() => route.fullPath, closeMenu);
+function closeAndReturnFocus(): void {
+  if (isMenuOpen.value) {
+    closeMenu();
+    menuToggle.value?.focus();
+  }
+}
+
+watch(() => route.fullPath, () => {
+  if (!isMenuOpen.value) {
+    return;
+  }
+
+  closeMenu();
+
+  if (!route.hash) {
+    void nextTick(() => document.getElementById("contenido")?.focus({ preventScroll: true }));
+  }
+});
 </script>
 
 <template>
-  <header class="sticky top-0 z-50 w-full">
-    <div :class="['border-b border-brand-navy/10 bg-white/95 py-1 backdrop-blur-xl transition-shadow duration-300', isScrolled ? 'shadow-header' : '']">
-      <AppContainer>
-        <div :class="['flex items-center justify-between transition-[height] duration-300', isScrolled ? 'h-[64px]' : 'h-[74px]']">
-          <NuxtLink to="/" class="w-[140px] shrink-0 sm:w-[154px]" aria-label="Ir al inicio de La Paz, Departamento Maravilloso">
-            <BrandLogo variant="copper" alt="La Paz - Maravilla" eager />
-          </NuxtLink>
+  <header
+    class="site-header sticky top-0 z-50 border-b border-border-soft bg-white"
+    :class="{ 'shadow-header': isScrolled }"
+    @keydown.esc="closeAndReturnFocus"
+  >
+    <AppContainer class="site-header-inner flex min-h-[4.75rem] items-center justify-between gap-4">
+      <NuxtLink to="/" class="flex shrink-0 items-center gap-3" aria-label="Inicio de SEDALP">
+        <BrandLogo class="w-24 sm:w-28" variant="navy" alt="" eager />
+        <span class="border-l border-border-soft pl-3 text-base font-semibold tracking-tight text-brand-navy">SEDALP</span>
+      </NuxtLink>
 
-          <nav class="ml-auto hidden h-full items-stretch lg:flex" aria-label="Navegación principal">
-            <NuxtLink
-              v-for="item in mainNavigation"
-              :key="item.label"
-              :to="item.to"
-              :class="[
-                'group relative flex items-center px-4 text-[0.82rem] font-semibold tracking-wide transition-colors',
-                isActive(item.to) ? 'text-brand-copper-dark' : 'text-brand-navy/80 hover:text-brand-navy'
-              ]"
-            >
-              {{ item.label }}
-              <span
-                :class="[
-                  'absolute inset-x-4 bottom-2.5 h-0.5 rounded-full origin-left bg-brand-copper transition-transform duration-200',
-                  isActive(item.to) ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
-                ]"
-                aria-hidden="true"
-              />
-            </NuxtLink>
-          </nav>
+      <button
+        ref="menuToggle"
+        type="button"
+        class="site-menu-trigger inline-flex size-11 items-center justify-center rounded-button border border-border-soft text-brand-navy hover:bg-brand-cream disabled:opacity-60 lg:hidden"
+        :disabled="!isNavigationReady"
+        :aria-expanded="isMenuOpen"
+        :aria-controls="navigationId"
+        :aria-label="isMenuOpen ? 'Cerrar menú' : 'Abrir menú'"
+        @click="toggleMenu"
+      >
+        <X v-if="isMenuOpen" :size="22" :stroke-width="1.75" aria-hidden="true" />
+        <Menu v-else :size="22" :stroke-width="1.75" aria-hidden="true" />
+      </button>
 
-          <div class="ml-5 hidden lg:block">
-            <BaseButton to="/#contacto" class="min-h-10 px-5 text-xs font-semibold uppercase tracking-wider">
-              <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18v14H3z"/><path d="m3 6 9 7 9-7"/></svg>
-              <span>Contáctanos</span>
-            </BaseButton>
-          </div>
-
-          <button
-            type="button"
-            class="relative flex size-11 items-center justify-center rounded-lg border border-brand-navy/15 text-brand-navy transition-colors hover:border-brand-copper hover:text-brand-copper lg:hidden"
-            :aria-expanded="isMenuOpen"
-            :aria-label="isMenuOpen ? 'Cerrar menú' : 'Abrir menú'"
-            @click="toggleMenu"
-          >
-            <span :class="['absolute h-0.5 w-5 bg-current transition-transform duration-200', isMenuOpen ? 'rotate-45' : '-translate-y-1.5']" />
-            <span :class="['absolute h-0.5 w-5 bg-current transition-opacity duration-200', isMenuOpen ? 'opacity-0' : 'opacity-100']" />
-            <span :class="['absolute h-0.5 w-5 bg-current transition-transform duration-200', isMenuOpen ? '-rotate-45' : 'translate-y-1.5']" />
-          </button>
-        </div>
-      </AppContainer>
-    </div>
-
-    <!-- Menú móvil desplegable con fondo limpio y navegación cómoda -->
-    <Transition
-      enter-active-class="transition duration-200 ease-out"
-      enter-from-class="-translate-y-2 opacity-0"
-      leave-active-class="transition duration-150 ease-in"
-      leave-to-class="-translate-y-2 opacity-0"
-    >
-      <div v-if="isMenuOpen" class="absolute inset-x-0 border-b border-brand-navy/10 bg-white shadow-card lg:hidden">
-        <AppContainer>
-          <nav class="py-5" aria-label="Navegación móvil">
-            <NuxtLink
-              v-for="item in mainNavigation"
-              :key="item.label"
-              :to="item.to"
-              :class="[
-                'flex min-h-12 items-center justify-between border-b border-brand-navy/8 px-2 text-sm font-semibold transition-colors',
-                isActive(item.to) ? 'text-brand-copper-dark font-bold' : 'text-brand-navy hover:text-brand-copper'
-              ]"
-              @click="closeMenu"
-            >
-              <span>{{ item.label }}</span>
-              <span class="text-brand-copper" aria-hidden="true">→</span>
-            </NuxtLink>
-            <div class="pt-4">
-              <BaseButton to="/#contacto" class="w-full text-xs font-semibold uppercase tracking-wider" @click="closeMenu">
-                Contáctanos
-              </BaseButton>
-            </div>
-          </nav>
-        </AppContainer>
-      </div>
-    </Transition>
+      <nav
+        :id="navigationId"
+        aria-label="Navegación principal"
+        class="site-navigation absolute inset-x-0 top-full max-h-[calc(100dvh-4.75rem)] flex-col overflow-y-auto border-b border-border-soft bg-white px-4 py-3 lg:static lg:flex lg:flex-row lg:items-center lg:gap-1 lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0"
+        :class="isMenuOpen ? 'flex' : 'hidden'"
+      >
+        <NuxtLink
+          v-for="item in mainNavigation"
+          :key="item.to"
+          :to="item.to"
+          :aria-current="isActive(item.to) ? (route.path === item.to ? 'page' : 'location') : undefined"
+          @click="route.fullPath === item.to && closeAndReturnFocus()"
+          class="flex min-h-11 items-center rounded-button px-3 text-sm text-brand-navy hover:bg-surface-soft lg:px-3.5"
+          :class="isActive(item.to) ? 'bg-surface-soft font-semibold underline decoration-brand-copper-dark decoration-2 underline-offset-6' : 'font-medium'"
+        >
+          {{ item.label }}
+        </NuxtLink>
+        <NuxtLink
+          to="/#contacto"
+          @click="route.fullPath === '/#contacto' && closeAndReturnFocus()"
+          class="mt-2 inline-flex min-h-11 items-center gap-2 rounded-button border border-border-soft px-3 text-sm font-semibold text-brand-navy hover:border-brand-navy lg:mt-0 lg:ml-3 lg:px-3.5"
+        >
+          Contacto
+          <ArrowUpRight :size="16" :stroke-width="1.75" aria-hidden="true" />
+        </NuxtLink>
+      </nav>
+    </AppContainer>
   </header>
 </template>
+
+<style scoped>
+@media (max-width: 63.99rem) and (scripting: none) {
+  .site-header {
+    position: static;
+  }
+
+  .site-header-inner {
+    flex-wrap: wrap;
+  }
+
+  .site-menu-trigger {
+    display: none;
+  }
+
+  .site-navigation {
+    position: static;
+    display: flex;
+    flex-basis: 100%;
+    max-height: none;
+    padding: 0;
+    border: 0;
+  }
+}
+</style>

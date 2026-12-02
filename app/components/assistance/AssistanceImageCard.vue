@@ -1,20 +1,13 @@
 <script setup lang="ts">
+import { ArrowRight, ArrowUpRight } from "@lucide/vue";
 import type { AssistanceItem } from "~/types/assistance";
 
-interface Props {
-  item: AssistanceItem;
-  preview?: boolean;
-}
-
-withDefaults(defineProps<Props>(), { preview: false });
+withDefaults(defineProps<{ item: AssistanceItem; preview?: boolean }>(), { preview: false });
 </script>
 
 <template>
-  <NuxtLink
-    to="/asistencia-tecnica"
-    class="group block overflow-hidden rounded-2xl border border-brand-navy/10 bg-white shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-brand-copper/50 hover:shadow-card"
-  >
-    <div :class="['relative overflow-hidden bg-surface-soft', preview ? 'aspect-[4/3]' : '']">
+  <article class="min-w-0 overflow-hidden rounded-card border border-border-soft bg-white">
+    <div :class="preview ? 'aspect-[4/3] overflow-hidden bg-surface-soft' : 'bg-surface-soft'">
       <NuxtImg
         :src="item.image"
         :alt="item.alt"
@@ -24,24 +17,31 @@ withDefaults(defineProps<Props>(), { preview: false });
         quality="86"
         format="webp"
         loading="lazy"
-        :class="['h-full w-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-105', preview ? 'h-full object-cover' : 'h-auto object-contain']"
+        class="w-full"
+        :class="preview ? 'h-full object-cover object-top' : 'h-auto'"
       />
-      <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-navy/40 via-transparent to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-80" aria-hidden="true" />
-      <span class="absolute left-3.5 top-3.5 rounded-md bg-white/90 px-2.5 py-1 text-[0.65rem] font-semibold text-brand-navy shadow-sm backdrop-blur">
-        Servicio
-      </span>
     </div>
 
-    <div class="flex items-center justify-between gap-3 p-5">
-      <p class="text-sm font-bold text-heading transition-colors duration-200 group-hover:text-brand-copper-dark">
-        {{ item.title }}
-      </p>
-      <span
-        class="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-cream/80 text-brand-copper transition-all duration-200 group-hover:bg-brand-copper group-hover:text-white"
-        aria-hidden="true"
+    <div class="flex flex-col items-start gap-2 border-t border-border-soft px-4 py-3 sm:px-5">
+      <h3 class="text-base font-semibold">{{ item.title }}</h3>
+      <NuxtLink
+        v-if="preview"
+        :to="'/asistencia-tecnica#material-' + item.id"
+        class="inline-flex min-h-11 items-center gap-2 rounded-button text-sm font-semibold text-brand-navy underline-offset-4 hover:underline"
+        :aria-label="'Ver material de ' + item.title.toLowerCase()"
       >
-        →
-      </span>
+        Ver material <ArrowRight :size="16" :stroke-width="1.75" aria-hidden="true" />
+      </NuxtLink>
+      <a
+        v-else
+        :href="item.image"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-11 items-center gap-2 rounded-button text-sm font-semibold text-brand-navy underline-offset-4 hover:underline"
+        :aria-label="'Ampliar material de ' + item.title.toLowerCase() + ' (abre en otra pestaña)'"
+      >
+        Ampliar material <ArrowUpRight :size="16" :stroke-width="1.75" aria-hidden="true" />
+      </a>
     </div>
-  </NuxtLink>
+  </article>
 </template>

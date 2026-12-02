@@ -21,7 +21,7 @@ export const footerNavigation: FooterLink[] = [
     to: "/asistencia-tecnica",
   },
   {
-    label: "Comunicación",
+    label: "Noticias",
     to: "/news",
   },
   {

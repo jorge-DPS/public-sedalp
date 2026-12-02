@@ -1,9 +1,6 @@
 
-
 export interface HeroContent {
-  eyebrow: string
   title: string
-  highlightedText: string
   description: string
   buttonLabel: string
   buttonTo: string
@@ -12,15 +9,12 @@ export interface HeroContent {
 }
 
 export const heroContent: HeroContent = {
-  eyebrow: 'Servicio Departamental de Autonomías',
-
-  title: 'Construimos autonomía,',
-  highlightedText: 'promovemos desarrollo',
+  title: 'Servicio Departamental de Autonomías de La Paz',
 
   description:
     'Fortalecemos la gestión autonómica y acompañamos a los gobiernos autónomos del departamento de La Paz mediante asistencia técnica, información y herramientas para su desarrollo.',
 
-  buttonLabel: 'Conócenos más',
+  buttonLabel: 'Conoce SEDALP',
 
   buttonTo: '#institucional',
 

@@ -14,38 +14,27 @@ const filteredDocuments = computed(() =>
 
 <template>
   <div>
-    <!-- Botones de filtro redondeados e institucionales -->
-    <div class="scrollbar-hidden flex items-center gap-2 overflow-x-auto pb-6 lg:justify-end">
+    <div class="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar documentos por tipo">
       <button
         v-for="filter in filters"
         :key="filter"
         type="button"
-        :class="[
-          'shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-all duration-200',
-          selectedType === filter
-            ? 'bg-brand-copper text-white shadow-sm'
-            : 'border border-brand-navy/15 bg-white text-brand-navy hover:border-brand-copper/60 hover:text-brand-copper-dark'
-        ]"
+        :aria-pressed="selectedType === filter"
+        class="min-h-11 rounded-button border px-3 text-xs font-semibold transition-colors sm:text-sm"
+        :class="selectedType === filter
+          ? 'border-brand-navy bg-brand-navy text-white'
+          : 'border-border-soft bg-white text-brand-navy hover:border-brand-navy'"
         @click="selectedType = filter"
       >
-        {{ filter === 'Documento técnico' ? 'Técnicos' : filter }}
+        {{ filter }}
       </button>
     </div>
 
-    <!-- Cuadrícula de tarjetas con espaciado consistente -->
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <NormativeCard
-        v-for="(document, index) in filteredDocuments"
-        :key="document.id"
-        :document="document"
-        :index="index + 1"
-      />
-      <div
-        v-if="filteredDocuments.length === 0"
-        class="col-span-full rounded-xl border border-brand-navy/10 bg-white py-12 text-center text-sm text-muted"
-      >
+      <NormativeCard v-for="document in filteredDocuments" :key="document.id" :document="document" />
+      <p v-if="!filteredDocuments.length" role="status" class="col-span-full rounded-card border border-border-soft bg-white p-6 text-sm text-muted">
         No hay documentos disponibles en esta categoría.
-      </div>
+      </p>
     </div>
   </div>
 </template>

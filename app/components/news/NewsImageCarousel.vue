@@ -12,14 +12,14 @@ watch(() => props.images, () => { currentIndex.value = 0; });
 
 <template>
   <div role="region" aria-label="Galería de imágenes" aria-roledescription="carrusel" class="min-w-0">
-    <div :class="['relative isolate overflow-hidden bg-brand-navy', variant === 'modal' ? 'aspect-[4/3] rounded-xl lg:aspect-[4/4.5] lg:max-h-[calc(92dvh-15rem)]' : 'aspect-[16/10]']">
+    <div :class="['relative isolate overflow-hidden bg-brand-navy', variant === 'modal' ? 'aspect-[4/3] rounded-card lg:aspect-[4/4.5] lg:max-h-[calc(92dvh-15rem)]' : 'aspect-[16/10] rounded-card']">
       <NuxtImg v-if="currentImage" :key="currentImage.url" :src="currentImage.url" :alt="currentImage.alt" :width="variant === 'modal' ? 1100 : 800" :sizes="variant === 'modal' ? 'sm:100vw lg:45vw' : 'sm:100vw lg:50vw'" format="webp" quality="88" :loading="variant === 'modal' ? 'eager' : 'lazy'" :class="['absolute inset-0 h-full w-full', variant === 'modal' ? 'object-contain' : 'object-cover']" />
       <div v-else class="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/70"><NewsIcon name="image" class="size-8" /><span class="text-xs">Imagen no disponible</span></div>
       <template v-if="images.length > 1">
-        <button type="button" class="absolute left-3 top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-brand-navy/65 text-white backdrop-blur transition-colors hover:bg-brand-copper" aria-label="Imagen anterior" @click="selectImage(currentIndex - 1)"><NewsIcon name="chevron-left" class="size-4" /></button>
-        <button type="button" class="absolute right-3 top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-brand-navy/65 text-white backdrop-blur transition-colors hover:bg-brand-copper" aria-label="Imagen siguiente" @click="selectImage(currentIndex + 1)"><NewsIcon name="chevron-right" class="size-4" /></button>
+        <button type="button" class="absolute left-3 top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-button border border-white/25 bg-brand-navy text-white transition-colors hover:bg-[#354155]" aria-label="Imagen anterior" @click="selectImage(currentIndex - 1)"><NewsIcon name="chevron-left" class="size-4" /></button>
+        <button type="button" class="absolute right-3 top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-button border border-white/25 bg-brand-navy text-white transition-colors hover:bg-[#354155]" aria-label="Imagen siguiente" @click="selectImage(currentIndex + 1)"><NewsIcon name="chevron-right" class="size-4" /></button>
       </template>
-      <span v-if="images.length" class="absolute bottom-3 right-3 rounded-full bg-brand-navy/70 px-3 py-1.5 text-[0.65rem] font-medium tabular-nums text-white backdrop-blur" aria-live="polite" aria-atomic="true">{{ currentIndex + 1 }} / {{ images.length }}</span>
+      <span v-if="images.length" class="absolute bottom-3 right-3 rounded-button bg-brand-navy px-3 py-1.5 text-[0.65rem] font-medium tabular-nums text-white backdrop-blur" aria-live="polite" aria-atomic="true">{{ currentIndex + 1 }} / {{ images.length }}</span>
     </div>
     <p v-if="currentImage?.caption" class="mt-3 text-xs leading-5 text-muted">{{ currentImage.caption }}</p>
     <div v-if="images.length > 1 && variant === 'modal'" class="mt-3 flex gap-2 overflow-x-auto p-1" aria-label="Seleccionar imagen">

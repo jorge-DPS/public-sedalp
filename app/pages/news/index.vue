@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ChevronLeft, ChevronRight, Search } from "@lucide/vue";
+
 const route = useRoute();
 const router = useRouter();
 
@@ -29,7 +31,7 @@ const pageLink = (value: number) => ({
 });
 
 useSeoMeta({
-  title: "Comunicación",
+  title: "Noticias",
   description: "Noticias y actividades institucionales del Servicio Departamental de Autonomías de La Paz.",
 });
 </script>
@@ -37,12 +39,11 @@ useSeoMeta({
 <template>
   <div>
     <NewsHero />
-    <section class="section-spacing bg-surface-soft" aria-labelledby="news-list-title">
+    <section class="section-spacing bg-white" aria-labelledby="news-list-title">
       <AppContainer>
         <div class="flex flex-col gap-6 border-b border-border-soft pb-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <p class="section-kicker">Comunicación institucional</p>
-            <h2 id="news-list-title" class="mt-4 text-3xl font-bold tracking-[-0.045em] text-heading sm:text-4xl">Últimas noticias</h2>
+            <h2 id="news-list-title" class="text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">Últimas noticias</h2>
             <p v-if="meta && status === 'success'" class="mt-2 text-sm text-muted" role="status">
               {{ meta.total }} {{ meta.total === 1 ? 'noticia disponible' : 'noticias disponibles' }}
             </p>
@@ -50,29 +51,31 @@ useSeoMeta({
           <form role="search" class="flex w-full gap-2 md:max-w-md" @submit.prevent="submitSearch">
             <label class="relative block min-w-0 flex-1">
               <span class="sr-only">Buscar noticias</span>
-              <input v-model="search" type="search" maxlength="150" placeholder="Buscar noticia..."
-                class="h-12 w-full rounded-xl border border-brand-navy/15 bg-white px-4 text-sm text-heading outline-none transition-all placeholder:text-muted focus:border-brand-copper focus:ring-4 focus:ring-brand-copper/10" />
+              <input v-model="search" type="search" maxlength="150" placeholder="Buscar por título"
+                class="h-12 w-full rounded-button border border-brand-navy/35 bg-white px-4 text-sm text-heading placeholder:text-muted focus:border-brand-navy" />
             </label>
-            <button type="submit" class="rounded-xl bg-brand-navy px-5 text-sm font-semibold text-white hover:bg-brand-copper-dark">Buscar</button>
+            <button type="submit" class="inline-flex min-h-12 items-center gap-2 rounded-button bg-brand-navy px-4 text-sm font-semibold text-white hover:bg-[#354155]">
+              <Search :size="16" :stroke-width="1.75" aria-hidden="true" /> Buscar
+            </button>
           </form>
         </div>
-        <div class="mt-10" :aria-busy="status === 'pending'">
-          <p v-if="status === 'pending'" role="status" class="py-24 text-center text-sm text-muted">Cargando noticias...</p>
-          <div v-else-if="error" role="alert" class="py-24 text-center">
+        <div class="mt-7 sm:mt-9">
+          <p v-if="status === 'pending'" role="status" class="rounded-card border border-border-soft bg-surface-soft p-6 text-sm text-muted">Cargando noticias…</p>
+          <div v-else-if="error" role="alert" class="rounded-card border border-border-soft bg-surface-soft p-6">
             <p class="text-sm text-muted">No se pudieron cargar las noticias.</p>
-            <button type="button" class="mt-4 rounded-full border border-brand-navy/15 px-5 py-2.5 text-sm font-semibold text-heading" @click="refresh()">Reintentar</button>
+            <BaseButton variant="outline" class="mt-4" @click="refresh()">Reintentar</BaseButton>
           </div>
           <template v-else>
             <NewsGrid v-if="news.length" :items="news" @open="openNews" />
-            <div v-else class="py-24 text-center">
+            <div v-else class="rounded-card border border-border-soft bg-surface-soft p-6">
               <h3 class="text-lg font-bold text-heading">{{ searchTerm ? 'No encontramos noticias' : 'Aún no hay noticias en esta página' }}</h3>
               <p class="mt-2 text-sm text-muted">{{ searchTerm ? 'Intenta realizar la búsqueda utilizando otras palabras.' : 'Las noticias aparecerán aquí cuando estén disponibles.' }}</p>
-              <NuxtLink v-if="searchTerm || page > 1" to="/news" class="mt-5 inline-block text-sm font-semibold text-brand-copper-dark">Ver todas las noticias</NuxtLink>
+              <NuxtLink v-if="searchTerm || page > 1" to="/news" class="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-brand-navy underline">Ver todas las noticias</NuxtLink>
             </div>
             <nav v-if="meta && meta.last_page > 1" aria-label="Paginación de noticias" class="mt-10 flex flex-wrap items-center justify-center gap-4 border-t border-border-soft pt-8">
-              <NuxtLink v-if="page > 1" :to="pageLink(Math.min(page - 1, meta.last_page))" class="rounded-full border border-brand-navy/15 px-5 py-2.5 text-sm font-semibold text-heading">Anterior</NuxtLink>
+              <NuxtLink v-if="page > 1" :to="pageLink(Math.min(page - 1, meta.last_page))" class="inline-flex min-h-11 items-center gap-1 rounded-button border border-border-soft px-3 text-sm font-semibold text-heading hover:border-brand-navy"><ChevronLeft :size="16" aria-hidden="true" /> Anterior</NuxtLink>
               <span class="text-sm text-muted">Página {{ meta.current_page }} de {{ meta.last_page }}</span>
-              <NuxtLink v-if="page < meta.last_page" :to="pageLink(page + 1)" class="rounded-full border border-brand-navy/15 px-5 py-2.5 text-sm font-semibold text-heading">Siguiente</NuxtLink>
+              <NuxtLink v-if="page < meta.last_page" :to="pageLink(page + 1)" class="inline-flex min-h-11 items-center gap-1 rounded-button border border-border-soft px-3 text-sm font-semibold text-heading hover:border-brand-navy">Siguiente <ChevronRight :size="16" aria-hidden="true" /></NuxtLink>
             </nav>
           </template>
         </div>

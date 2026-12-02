@@ -1,80 +1,29 @@
 export const useHeader = () => {
-  const isMenuOpen = ref(false)
-  const isScrolled = ref(false)
+  const isNavigationReady = ref(false);
+  const isMenuOpen = ref(false);
+  const isScrolled = ref(false);
 
-  const openMenu = () => {
-    isMenuOpen.value = true
+  function closeMenu(): void {
+    isMenuOpen.value = false;
   }
 
-  const closeMenu = () => {
-    isMenuOpen.value = false
+  function toggleMenu(): void {
+    isMenuOpen.value = !isMenuOpen.value;
   }
 
-  const toggleMenu = () => {
-    isMenuOpen.value = !isMenuOpen.value
+  function updateScrollState(): void {
+    isScrolled.value = window.scrollY > 20;
   }
-
-  const handleScroll = () => {
-    if (!import.meta.client) {
-      return
-    }
-
-    isScrolled.value = window.scrollY > 20
-  }
-
-  const handleKeydown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') {
-      closeMenu()
-    }
-  }
-
-  watch(isMenuOpen, (open) => {
-    if (!import.meta.client) {
-      return
-    }
-
-    document.body.style.overflow = open
-      ? 'hidden'
-      : ''
-  })
 
   onMounted(() => {
-    handleScroll()
-
-    window.addEventListener(
-      'scroll',
-      handleScroll,
-      {
-        passive: true,
-      },
-    )
-
-    window.addEventListener(
-      'keydown',
-      handleKeydown,
-    )
-  })
+    isNavigationReady.value = true;
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+  });
 
   onBeforeUnmount(() => {
-    window.removeEventListener(
-      'scroll',
-      handleScroll,
-    )
+    window.removeEventListener("scroll", updateScrollState);
+  });
 
-    window.removeEventListener(
-      'keydown',
-      handleKeydown,
-    )
-
-    document.body.style.overflow = ''
-  })
-
-  return {
-    isMenuOpen,
-    isScrolled,
-
-    openMenu,
-    closeMenu,
-    toggleMenu,
-  }
-}
+  return { isNavigationReady, isMenuOpen, isScrolled, closeMenu, toggleMenu };
+};

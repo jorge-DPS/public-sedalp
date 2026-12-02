@@ -38,8 +38,9 @@
   }
 
   :focus-visible {
-    outline: 3px solid rgb(167 138 72 / 45%);
+    outline: 2px solid var(--color-brand-copper-dark);
     outline-offset: 3px;
+    box-shadow: 0 0 0 2px white;
   }
 
   ::selection {

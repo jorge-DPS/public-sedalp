@@ -1,79 +1,50 @@
 <script setup lang="ts">
+import { ArrowDown, ArrowRight } from "@lucide/vue";
 import { heroContent } from "~/config/home";
 </script>
 
 <template>
-  <section class="relative isolate min-h-[580px] overflow-hidden bg-brand-navy sm:min-h-[620px] lg:min-h-[660px]" aria-labelledby="hero-title">
-    <!-- Imagen de fondo optimizada -->
-    <NuxtImg
-      :src="heroContent.image"
-      :alt="heroContent.imageAlt"
-      width="1920"
-      height="1080"
-      quality="90"
-      format="webp"
-      fit="cover"
-      :preload="{ fetchPriority: 'high' }"
-      class="absolute inset-0 -z-30 h-full w-full object-cover object-[72%_center] lg:object-[68%_center]"
-    />
+  <section class="relative isolate overflow-hidden bg-brand-navy text-white" aria-labelledby="hero-title">
+    <AppContainer class="relative z-10">
+      <div class="max-w-2xl border-t border-brand-copper/50 pt-7 pb-8 sm:pt-10 sm:pb-11 lg:w-[52%] lg:border-t-0 lg:py-20 lg:pr-8 xl:py-24">
+        <div class="mb-6 hidden h-0.5 w-14 bg-brand-copper lg:block" aria-hidden="true" />
+        <h1
+          id="hero-title"
+          class="text-balance text-[clamp(2.2rem,4.7vw,4.2rem)] font-semibold leading-[1.055] tracking-[-0.055em] text-brand-cream"
+        >
+          {{ heroContent.title }}
+        </h1>
 
-    <!-- Gradientes calibrados para máxima legibilidad del texto sin oscurecer completamente la fotografía -->
-    <div
-      class="absolute inset-0 -z-20 bg-gradient-to-r from-[#111722]/98 via-[#111722]/85 to-transparent max-lg:bg-gradient-to-b max-lg:from-[#111722]/95 max-lg:via-[#111722]/80 max-lg:to-[#111722]/60"
-      aria-hidden="true"
-    />
-    <div
-      class="absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-[#111722] to-transparent opacity-60"
-      aria-hidden="true"
-    />
+        <p class="mt-5 max-w-[49ch] text-sm leading-7 text-white/80 sm:text-base sm:leading-8">
+          {{ heroContent.description }}
+        </p>
 
-    <AppContainer>
-      <div class="relative z-10 flex min-h-[580px] items-center py-16 sm:min-h-[620px] sm:py-20 lg:min-h-[660px] lg:w-[54%]">
-        <div class="max-w-xl">
-          <!-- Kicker institucional con identidad La Paz -->
-          <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 backdrop-blur-md">
-            <span class="size-2 rounded-full bg-brand-copper" aria-hidden="true" />
-            <span class="text-[0.72rem] font-semibold tracking-wider text-white/90 uppercase">
-              {{ heroContent.eyebrow }}
-            </span>
-          </div>
-
-          <!-- Título principal con jerarquía y espaciado armónico -->
-          <h1
-            id="hero-title"
-            class="text-balance text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-white sm:text-4xl md:text-5xl lg:text-[3.25rem]"
-          >
-            {{ heroContent.title }}
-            <span class="mt-1 block text-brand-cream/95">
-              {{ heroContent.highlightedText }}
-            </span>
-          </h1>
-
-          <!-- Descripción institucional legible -->
-          <p class="mt-5 max-w-lg text-sm leading-relaxed text-white/80 sm:text-base sm:leading-7">
-            {{ heroContent.description }}
-          </p>
-
-          <!-- Acciones principales -->
-          <div class="mt-8 flex flex-wrap items-center gap-4">
-            <BaseButton
-              :to="heroContent.buttonTo"
-              class="group min-h-12 px-6 text-xs font-semibold tracking-wide uppercase shadow-lg shadow-brand-copper/20 hover:shadow-brand-copper/30"
-            >
-              <span>{{ heroContent.buttonLabel }}</span>
-              <span class="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
-            </BaseButton>
-
-            <NuxtLink
-              to="/#simred"
-              class="inline-flex min-h-12 items-center gap-2 rounded-button border border-white/25 bg-white/5 px-5 text-xs font-semibold tracking-wide text-white backdrop-blur-sm transition-colors hover:border-brand-copper hover:bg-white/10"
-            >
-              <span>Explorar SIMRED</span>
-              <span class="text-brand-copper" aria-hidden="true">◉</span>
-            </NuxtLink>
-          </div>
+        <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
+          <BaseButton to="/simred">
+            Explorar SIMRED
+            <ArrowRight :size="18" :stroke-width="1.75" aria-hidden="true" />
+          </BaseButton>
+          <NuxtLink :to="heroContent.buttonTo" class="inline-flex min-h-12 items-center gap-2 rounded-button text-sm font-semibold text-white underline decoration-brand-copper underline-offset-5 hover:text-brand-cream">
+            {{ heroContent.buttonLabel }}
+            <ArrowDown :size="16" :stroke-width="1.75" aria-hidden="true" />
+          </NuxtLink>
         </div>
       </div>
     </AppContainer>
+
+    <div class="relative aspect-[4/3] overflow-hidden bg-brand-navy sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:left-[49%] lg:aspect-auto">
+      <NuxtImg
+        :src="heroContent.image"
+        :alt="heroContent.imageAlt"
+        width="1920"
+        height="1080"
+        sizes="100vw lg:55vw"
+        quality="85"
+        format="webp"
+        :preload="{ fetchPriority: 'high' }"
+        class="h-full w-full object-cover object-[78%_center]"
+      />
+      <div class="pointer-events-none absolute inset-y-0 left-0 hidden w-2/5 bg-linear-to-r from-brand-navy to-transparent lg:block" aria-hidden="true" />
+    </div>
   </section>
 </template>

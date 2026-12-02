@@ -23,15 +23,16 @@ const buttonClasses = computed(() => {
     'px-6',
     'text-sm',
     'font-semibold',
-    'transition-all',
+    'transition-colors',
     'duration-200',
   ]
 
   const variants = {
     primary: [
       'bg-brand-copper',
-      'text-white',
+      'text-brand-navy',
       'hover:bg-brand-copper-dark',
+      'hover:text-white',
     ],
 
     outline: [
@@ -49,14 +50,13 @@ const buttonClasses = computed(() => {
       'bg-white',
       'text-brand-navy',
       'hover:border-brand-copper',
-      'hover:bg-brand-copper',
-      'hover:text-white',
+      'hover:bg-brand-cream',
     ],
 
     dark: [
       'bg-brand-navy',
       'text-white',
-      'hover:bg-brand-copper',
+      'hover:bg-[#354155]',
     ],
   }
 
