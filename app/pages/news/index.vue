@@ -9,7 +9,7 @@ const page = computed(() => {
   const value = Number(route.query.page);
   return Number.isSafeInteger(value) && value > 0 ? value : 1;
 });
-const search = ref(searchTerm.value);
+const search = shallowRef(searchTerm.value);
 watch(searchTerm, (value) => { search.value = value; });
 
 const { data: response, status, error, refresh } = await usePublicNews(() => ({
@@ -39,11 +39,11 @@ useSeoMeta({
 <template>
   <div>
     <NewsHero />
-    <section class="section-spacing bg-white" aria-labelledby="news-list-title">
+    <section class="bg-white py-7 sm:py-10" aria-labelledby="news-list-title">
       <AppContainer>
-        <div class="flex flex-col gap-6 border-b border-border-soft pb-8 md:flex-row md:items-end md:justify-between">
+        <div class="flex flex-col gap-4 border-b border-border-soft pb-5 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 id="news-list-title" class="text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">Últimas noticias</h2>
+            <h2 id="news-list-title" class="text-xl font-semibold tracking-[-0.025em] sm:text-2xl">Publicaciones</h2>
             <p v-if="meta && status === 'success'" class="mt-2 text-sm text-muted" role="status">
               {{ meta.total }} {{ meta.total === 1 ? 'noticia disponible' : 'noticias disponibles' }}
             </p>
@@ -59,20 +59,20 @@ useSeoMeta({
             </button>
           </form>
         </div>
-        <div class="mt-7 sm:mt-9">
-          <p v-if="status === 'pending'" role="status" class="rounded-card border border-border-soft bg-surface-soft p-6 text-sm text-muted">Cargando noticias…</p>
-          <div v-else-if="error" role="alert" class="rounded-card border border-border-soft bg-surface-soft p-6">
+        <div class="mt-4 sm:mt-6">
+          <p v-if="status === 'pending'" role="status" class="border-b border-border-soft py-4 text-sm text-muted">Cargando noticias…</p>
+          <div v-else-if="error" role="alert" class="border-b border-border-soft py-4">
             <p class="text-sm text-muted">No se pudieron cargar las noticias.</p>
             <BaseButton variant="outline" class="mt-4" @click="refresh()">Reintentar</BaseButton>
           </div>
           <template v-else>
             <NewsGrid v-if="news.length" :items="news" @open="openNews" />
-            <div v-else class="rounded-card border border-border-soft bg-surface-soft p-6">
-              <h3 class="text-lg font-bold text-heading">{{ searchTerm ? 'No encontramos noticias' : 'Aún no hay noticias en esta página' }}</h3>
-              <p class="mt-2 text-sm text-muted">{{ searchTerm ? 'Intenta realizar la búsqueda utilizando otras palabras.' : 'Las noticias aparecerán aquí cuando estén disponibles.' }}</p>
+            <div v-else class="border-b border-border-soft py-4">
+              <h3 class="text-base font-semibold text-heading">{{ searchTerm ? 'No encontramos noticias' : 'Aún no hay noticias en esta página' }}</h3>
+              <p class="mt-2 text-sm text-muted">{{ searchTerm ? 'Prueba con otras palabras.' : 'Consulta nuevamente cuando se publiquen noticias.' }}</p>
               <NuxtLink v-if="searchTerm || page > 1" to="/news" class="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-brand-navy underline">Ver todas las noticias</NuxtLink>
             </div>
-            <nav v-if="meta && meta.last_page > 1" aria-label="Paginación de noticias" class="mt-10 flex flex-wrap items-center justify-center gap-4 border-t border-border-soft pt-8">
+            <nav v-if="meta && meta.last_page > 1" aria-label="Paginación de noticias" class="mt-6 flex flex-wrap items-center justify-center gap-4 border-t border-border-soft pt-4">
               <NuxtLink v-if="page > 1" :to="pageLink(Math.min(page - 1, meta.last_page))" class="inline-flex min-h-11 items-center gap-1 rounded-button border border-border-soft px-3 text-sm font-semibold text-heading hover:border-brand-navy"><ChevronLeft :size="16" aria-hidden="true" /> Anterior</NuxtLink>
               <span class="text-sm text-muted">Página {{ meta.current_page }} de {{ meta.last_page }}</span>
               <NuxtLink v-if="page < meta.last_page" :to="pageLink(page + 1)" class="inline-flex min-h-11 items-center gap-1 rounded-button border border-border-soft px-3 text-sm font-semibold text-heading hover:border-brand-navy">Siguiente <ChevronRight :size="16" aria-hidden="true" /></NuxtLink>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Layers3, LocateFixed, Maximize2, Minimize2, X } from '@lucide/vue'
+import { LocateFixed, Maximize2, Minimize2, X } from '@lucide/vue'
 import type { MapCatalog } from '~/types/maps'
 import type { MunicipalityOrigin, TerritoryFeature, TerritoryLevel, TerritoryMapFeature } from '~/types/territory'
 import { municipalityMapSelection, territoryLevels, territoryLink } from '~/utils/maps/territory'
@@ -90,8 +90,8 @@ onBeforeUnmount(() => document.removeEventListener('fullscreenchange', syncFulls
 
 <template>
   <section ref="root" class="flex min-w-0 flex-col bg-white" aria-label="Cartografía territorial">
-    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border-soft bg-surface-soft px-4 py-2.5">
-      <p class="flex items-center gap-2 text-sm font-semibold text-heading"><Layers3 class="size-4 text-brand-copper-dark" aria-hidden="true" /> Límites territoriales publicados</p>
+    <div class="flex flex-wrap items-center justify-between gap-x-3 border-b border-border-soft bg-surface-soft px-3 py-1.5 sm:px-4">
+      <p class="py-1.5 text-xs font-semibold text-heading sm:text-sm">Límites territoriales publicados</p>
       <div class="flex flex-wrap gap-x-3">
         <button type="button" class="flex min-h-10 items-center gap-1.5 text-xs font-semibold text-heading underline underline-offset-4 disabled:opacity-50" :disabled="!features.length" @click="reset++">
           <LocateFixed class="size-4" aria-hidden="true" /> Encuadrar mapa
@@ -120,7 +120,7 @@ onBeforeUnmount(() => document.removeEventListener('fullscreenchange', syncFulls
         <div class="grid place-items-center bg-surface-soft p-4 text-sm" :class="compact ? 'h-[380px] sm:h-[470px]' : 'h-[470px] sm:h-[620px]'" role="status">Preparando mapa…</div>
       </template>
     </ClientOnly>
-    <section v-if="features.length" :aria-labelledby="legendId" class="border-t border-border-soft bg-white px-4 py-3.5 sm:px-5">
+    <section v-if="features.length" :aria-labelledby="legendId" class="border-t border-border-soft bg-white px-4 py-3 sm:px-5">
       <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <h3 :id="legendId" class="text-sm font-semibold text-heading">Leyenda del mapa</h3>
         <button v-if="selectedMunicipalityId" type="button" class="inline-flex min-h-8 items-center gap-1.5 rounded-button text-xs font-medium text-heading underline underline-offset-4" @click="selectedMunicipalityId = undefined">
@@ -128,7 +128,7 @@ onBeforeUnmount(() => document.removeEventListener('fullscreenchange', syncFulls
         </button>
       </div>
       <ul class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs leading-5 text-heading">
-        <li v-if="selectedMunicipality" class="inline-flex min-w-0 max-w-full items-start gap-2 rounded-md bg-teal-50 px-2 py-1 font-medium">
+        <li v-if="selectedMunicipality" class="inline-flex min-w-0 max-w-full items-start gap-2 font-medium">
           <span class="mt-0.5 size-4 shrink-0 rounded-sm border-2" :style="{ backgroundColor: municipalityMapSelection.fill, borderColor: municipalityMapSelection.stroke }" aria-hidden="true" />
           <span role="status">Municipio seleccionado · {{ selectedMunicipality.feature.properties.name }}</span>
         </li>

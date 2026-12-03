@@ -38,8 +38,14 @@ useSeoMeta({
           <span aria-current="page">{{ territory.name }}</span>
         </template>
       </nav>
-      <h1 class="text-balance text-2xl font-semibold leading-tight tracking-[-0.04em] sm:text-3xl">{{ territory?.name ?? levelLabel }}</h1>
-      <p v-if="territory" class="mt-1.5 text-sm text-body">{{ level === 'regions' ? 'Región' : 'Provincia' }} del departamento de La Paz</p>
+      <h1 class="text-balance text-2xl font-semibold leading-tight tracking-[-0.03em] sm:text-3xl">{{ territory?.name ?? levelLabel }}</h1>
+      <div v-if="territory" class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
+        <p class="text-sm text-body">{{ level === 'regions' ? 'Región' : 'Provincia' }} del departamento de La Paz</p>
+        <nav class="flex flex-wrap gap-x-4 text-sm font-semibold" aria-label="Secciones de la ficha territorial">
+          <a href="#municipios-territorio" class="inline-flex min-h-10 items-center text-heading underline underline-offset-4">Municipios</a>
+          <a href="#inversion-territorial" class="inline-flex min-h-10 items-center text-heading underline underline-offset-4">Inversión</a>
+        </nav>
+      </div>
     </header>
 
     <div v-if="missing || catalog.error.value" class="py-8" role="alert">
@@ -50,11 +56,11 @@ useSeoMeta({
     <p v-else-if="!territory" class="py-6 text-sm" role="status">Cargando ficha territorial…</p>
 
     <template v-else>
-      <section class="py-5 sm:py-6" aria-labelledby="territory-map-heading">
+      <section class="py-4 sm:py-5" aria-labelledby="territory-map-heading">
         <h2 id="territory-map-heading" class="sr-only">Cartografía y municipios</h2>
-        <div class="grid overflow-hidden rounded-lg border border-border-soft bg-white md:grid-cols-[minmax(0,1fr)_minmax(13rem,29%)]">
+        <div class="grid overflow-hidden border border-border-soft bg-white md:grid-cols-[minmax(0,1fr)_minmax(14rem,30%)]">
           <TerritoryMap :level="level" :territory-id="id" :member-ids="memberIds" :highlighted="highlighted" :member-origin="origin" />
-          <div class="min-w-0 border-t border-border-soft md:border-t-0 md:border-l">
+          <div id="municipios-territorio" class="min-w-0 scroll-mt-24 border-t border-border-soft md:border-t-0 md:border-l" tabindex="-1">
             <TerritoryDirectory
               level="municipalities"
               :items="members.data.value ?? []"
@@ -70,7 +76,7 @@ useSeoMeta({
         </div>
       </section>
 
-      <div class="border-t border-border-soft py-6 sm:py-8">
+      <div id="inversion-territorial" class="scroll-mt-24 border-t border-border-soft py-6 sm:py-8" tabindex="-1">
         <InvestmentPanel :scope="scope" />
       </div>
     </template>

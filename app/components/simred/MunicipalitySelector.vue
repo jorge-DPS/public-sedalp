@@ -21,7 +21,7 @@ function changeMunicipality(event: Event) {
     <p v-if="groupName" class="mt-1 text-xs leading-5 text-body">{{ origin?.level === 'regions' ? 'Región' : 'Provincia' }} · {{ groupName }}</p>
     <select
       :id="selectId"
-      class="mt-2 min-h-11 w-full rounded-md border border-brand-navy/20 bg-white px-3 text-sm text-heading disabled:bg-surface-soft"
+      class="mt-2 min-h-11 w-full rounded-md border border-brand-gray bg-white px-3 text-sm text-heading disabled:bg-surface-soft"
       :value="municipalityId"
       :disabled="loading || !!error || (municipalities?.length ?? 0) < 2"
       @change="changeMunicipality"

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Landmark } from '@lucide/vue'
 import type { MunicipalTerm } from '~/types/municipal'
 
 const props = defineProps<{ municipalityId: number }>()
@@ -9,12 +8,11 @@ const term = computed(() => terms.data.value?.find((item) => item.id === choice.
 </script>
 
 <template>
-  <section class="min-w-0 overflow-hidden rounded-lg border border-border-soft bg-white" aria-labelledby="municipal-authorities">
-    <header class="flex items-center gap-2.5 border-b border-border-soft bg-brand-cream/45 px-4 py-3">
-      <Landmark class="size-4 shrink-0 text-brand-copper-dark" aria-hidden="true" />
-      <h2 id="municipal-authorities" class="scroll-mt-24 text-base font-semibold">Autoridades municipales</h2>
+  <section class="min-w-0 border-y border-border-soft bg-white" aria-labelledby="municipal-authorities">
+    <header class="border-b border-border-soft py-3">
+      <h2 id="municipal-authorities" tabindex="-1" class="scroll-mt-24 text-base font-semibold">Autoridades municipales</h2>
     </header>
-    <div class="px-4 py-3">
+    <div class="py-3">
       <p v-if="terms.pending.value" class="text-sm" role="status">Cargando gestiones…</p>
       <div v-else-if="terms.error.value" class="text-sm" role="alert">
         <p>No se pudieron consultar las gestiones.</p>
@@ -24,7 +22,7 @@ const term = computed(() => terms.data.value?.find((item) => item.id === choice.
         <label v-if="terms.data.value && terms.data.value.length > 1" class="flex w-full flex-col gap-1.5 text-xs font-semibold text-heading">
           Gestión municipal
           <select
-            class="min-h-10 w-full rounded-md border border-brand-navy/20 bg-white px-2 text-sm"
+            class="min-h-10 w-full rounded-md border border-brand-gray bg-white px-2 text-sm"
             :value="term.id"
             @change="choice = Number(($event.target as HTMLSelectElement).value)"
           >

@@ -72,7 +72,7 @@ function requested(path, params = {}) {
 try {
   if (baselineOrigin && screenshots) {
     const baseline = await context.newPage()
-    for (const width of [1440, 1280, 768, 390]) {
+    for (const width of [1920, 1440, 1280, 768, 390]) {
       await baseline.setViewportSize({ width, height: width === 1440 ? 1000 : 920 })
       await baseline.goto(baselineOrigin + '/')
       await visible(baseline.getByRole('heading', { level: 1 }))
@@ -84,7 +84,7 @@ try {
     await baseline.close()
   }
 
-  for (const width of [1440, 1280, 768, 390]) {
+  for (const width of [1920, 1440, 1280, 768, 390]) {
     await page.setViewportSize({ width, height: width === 1440 ? 1000 : 920 })
     await go('/')
     await visible(page.getByRole('heading', { level: 1, name: /Servicio Departamental de Autonomías/ }))
@@ -116,9 +116,7 @@ try {
     await capture('despues-simred-' + width)
     if (width === 1440 || width === 390) {
       const institutions = page.getByRole('figure', { name: 'Proyectos por institución', exact: true })
-      const states = page.getByRole('figure', { name: 'Proyectos por estado', exact: true })
       await visible(institutions.getByText('Administradora Boliviana de Carreteras', { exact: true }))
-      await visible(states.getByText('En contratación', { exact: true }))
 
       const statusBoard = page.getByRole('region', { name: 'Estados y semáforo', exact: true })
       const statusChart = statusBoard.getByRole('figure', { name: 'Proyectos por estado e institución' })
@@ -140,7 +138,11 @@ try {
       await noHorizontalOverflow()
       await capture('simred-estados-semaforo-' + width, statusBoard)
       await capture('simred-ejes-intervencion-' + width, destinations)
-      await visible(page.getByRole('heading', { name: 'Provincias con mayor costo informado' }))
+      await visible(page.getByRole('region', { name: 'Comparación por provincias', exact: true }))
+      const publishedProjects = page.getByRole('navigation', { name: 'Contenido de inversión' }).getByRole('link', { name: 'Proyectos publicados', exact: true })
+      await publishedProjects.click()
+      await page.waitForURL('**/simred#proyectos-publicados')
+      await visible(page.getByRole('region', { name: 'Listado de proyectos publicados' }))
       const coverage = page.getByRole('figure', { name: 'Disponibilidad del costo' })
       await visible(coverage.getByText('Costo registrado en cero', { exact: true }))
       assert.equal(await coverage.locator('div[aria-hidden="true"] span').count(), 100)
@@ -269,7 +271,7 @@ try {
   await capture('despues-seleccion-mapa-1440', page.getByRole('region', { name: 'Cartografía territorial', exact: true }))
   await visible(page.getByRole('link', { name: 'Provincia de prueba Oeste', exact: true }))
   const mapAndSelector = page.getByRole('region', { name: 'Mapa y selector municipal' })
-  await visible(mapAndSelector.getByRole('link', { name: 'Región de prueba Norte', exact: true }))
+  await visible(page.locator('dl[aria-label="Ubicación y código oficial"]').getByRole('link', { name: 'Región de prueba Norte', exact: true }))
   await selector.locator('option[value="102"]').waitFor({ state: 'attached' })
   assert.equal(await selector.locator('option[value="103"]').count(), 0)
   assert(!fixture.requests.some((url) => url.pathname.endsWith('/investment/dashboard') && url.searchParams.has('municipality_id') && (url.searchParams.has('province_id') || url.searchParams.has('region_id'))))
@@ -282,7 +284,10 @@ try {
   const authorityColumn = await government.boundingBox()
   assert(mapColumn && authorityColumn && authorityColumn.x > mapColumn.x && Math.abs(authorityColumn.y - mapColumn.y) < 8)
   await capture('despues-municipio-1440')
-  await page.getByRole('link', { name: 'Ver autoridades municipales' }).click()
+  const profileSections = page.getByRole('navigation', { name: 'Secciones de la ficha municipal' })
+  await visible(profileSections.getByRole('link', { name: 'Ver documentos' }))
+  assert.match(await profileSections.getByRole('link', { name: 'Ver documentos' }).getAttribute('href'), /#municipal-poas$/)
+  await profileSections.getByRole('link', { name: 'Ver autoridades municipales' }).click()
   await visible(page.getByRole('heading', { name: 'Alcaldía' }))
   await visible(page.getByRole('heading', { name: 'Concejo municipal' }))
   await visible(page.getByText('Autoridad de prueba', { exact: true }))
@@ -348,7 +353,9 @@ try {
   await mobileNavigation.click()
   await visible(sidebar.getByRole('link', { name: 'Metodología' }))
   const methodologyDocument = await page.evaluate(() => performance.timeOrigin)
-  await sidebar.getByRole('link', { name: 'Metodología' }).click()
+  await sidebar.getByRole('link', { name: 'Metodología' }).focus()
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(() => document.activeElement?.id === 'metodologia')
   await visible(page.getByRole('heading', { name: 'Metodología y fuentes' }))
   assert.equal(await page.evaluate(() => performance.timeOrigin), methodologyDocument)
 

@@ -139,7 +139,7 @@ onBeforeUnmount(() => document.removeEventListener("fullscreenchange", syncFulls
 
 <style scoped>
 .map-button { @apply inline-flex min-h-10 items-center justify-center rounded-lg border border-brand-navy/15 bg-white px-3 text-xs font-semibold text-heading transition-colors hover:border-brand-copper hover:text-brand-copper-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-copper disabled:cursor-not-allowed disabled:opacity-40; }
-.map-input { @apply h-11 w-full min-w-0 rounded-lg border border-brand-navy/15 bg-white px-3 text-xs font-normal text-heading outline-none focus:border-brand-copper focus:ring-2 focus:ring-brand-copper/20; }
+.map-input { @apply h-11 w-full min-w-0 rounded-lg border border-brand-gray bg-white px-3 text-xs font-normal text-heading placeholder:text-muted focus:border-brand-navy; }
 .map-legend-symbol { width: 1.125rem; height: .875rem; border: 2px solid var(--layer-color); }
 .map-legend-symbol--line { height: 0; border-width: 2px 0 0; }
 .map-legend-symbol--point { width: .75rem; height: .75rem; margin-inline: .1875rem; border-radius: 50%; background: var(--layer-color); }

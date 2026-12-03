@@ -28,33 +28,27 @@ watch(level, () => { highlighted.value = undefined })
   <div>
     <SimredHero />
 
-    <section id="explorar" class="scroll-mt-24 py-5 sm:py-6" aria-labelledby="explorar-title">
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="explorar-title" class="text-lg font-semibold tracking-tight sm:text-xl">Explorar La Paz</h2>
-        <nav aria-label="Perspectiva territorial" class="grid w-full grid-cols-3 gap-1.5 sm:w-auto sm:gap-2">
+    <section id="explorar" tabindex="-1" class="scroll-mt-24 pb-6 pt-3 sm:pt-4" aria-labelledby="explorar-title">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-x-4">
+        <h2 id="explorar-title" class="sr-only">Explorar La Paz</h2>
+        <nav aria-label="Perspectiva territorial" class="flex flex-wrap gap-x-4 sm:gap-x-6">
           <NuxtLink
             v-for="key in territoryLevelKeys"
             :key="key"
             :to="{ path: '/simred', query: { ...route.query, vista: territoryLevels[key].path } }"
             :aria-current="level === key ? 'true' : undefined"
-            :class="level === key ? 'border-brand-navy bg-brand-navy text-white' : 'border-border-soft bg-white text-heading hover:border-brand-navy'"
-            class="flex min-h-10 items-center justify-center rounded-md border px-2 text-center text-xs font-semibold sm:px-3"
+            :class="level === key ? 'border-brand-copper-dark font-semibold text-heading' : 'border-transparent font-medium text-body hover:border-border-soft hover:text-heading'"
+            class="flex min-h-11 items-center justify-center border-b-2 text-center text-sm"
           >
             {{ territoryLevels[key].label }}
           </NuxtLink>
         </nav>
+        <a href="#directorio-territorial" class="inline-flex min-h-10 items-center text-xs font-semibold text-heading underline underline-offset-4 md:hidden">Buscar en el directorio</a>
       </div>
 
-      <dl class="mb-4 grid grid-cols-3 gap-2 sm:gap-3" aria-label="Catálogo territorial">
-        <div v-for="key in territoryLevelKeys" :key="key" class="min-w-0 rounded-md border border-border-soft border-t-2 border-t-brand-copper bg-white px-2.5 py-2 sm:px-4">
-          <dt class="break-words text-xs font-medium text-body">{{ territoryLevels[key].label }}</dt>
-          <dd class="mt-0.5 text-xl font-semibold tabular-nums text-heading">{{ catalogs[key].data.value?.length ?? '—' }}</dd>
-        </div>
-      </dl>
-
-      <div class="grid overflow-hidden rounded-lg border border-border-soft bg-white md:grid-cols-[minmax(0,1fr)_minmax(13rem,29%)]">
+      <div class="grid overflow-hidden border border-border-soft md:grid-cols-[minmax(0,1fr)_minmax(14rem,30%)]">
         <TerritoryMap :key="level" :level="level" :catalog-ids="catalogIds" :highlighted="highlighted" />
-        <div class="min-w-0 border-t border-border-soft md:border-t-0 md:border-l">
+        <div id="directorio-territorial" class="min-w-0 scroll-mt-24 border-t border-border-soft md:border-t-0 md:border-l" tabindex="-1">
           <TerritoryDirectory
             :key="level"
             :level="level"
@@ -68,13 +62,20 @@ watch(level, () => { highlighted.value = undefined })
           />
         </div>
       </div>
+
+      <dl class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-body" aria-label="Catálogo territorial">
+        <div v-for="key in territoryLevelKeys" :key="key" class="flex items-baseline gap-1.5">
+          <dt class="order-2">{{ territoryLevels[key].label }}</dt>
+          <dd class="font-semibold tabular-nums text-heading">{{ catalogs[key].data.value?.length ?? '—' }}</dd>
+        </div>
+      </dl>
     </section>
 
-    <div id="inversion" class="scroll-mt-24 border-t border-border-soft py-6 sm:py-8">
+    <div id="inversion" tabindex="-1" class="scroll-mt-24 border-t border-border-soft py-6 sm:py-8">
       <InvestmentPanel />
     </div>
 
-    <section id="metodologia" class="scroll-mt-24 border-t border-border-soft py-6 sm:py-8" aria-labelledby="methodology-title">
+    <section id="metodologia" tabindex="-1" class="scroll-mt-24 border-t border-border-soft py-6 sm:py-8" aria-labelledby="methodology-title">
       <h2 id="methodology-title" class="text-xl font-semibold tracking-tight">Metodología y fuentes</h2>
       <dl class="mt-3 grid gap-4 text-sm leading-6 sm:grid-cols-3">
         <div>

@@ -8,10 +8,10 @@ useSeoMeta({
 <template>
   <div>
     <HomeHero />
-    <HomeInstitutionalPillars />
     <HomeSimred />
     <HomeTechnicalAssistance />
     <HomeNormative />
+    <HomeInstitutionalPillars />
     <HomeCommunication />
   </div>
 </template>

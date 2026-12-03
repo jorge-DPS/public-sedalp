@@ -28,7 +28,7 @@ function pointLabel(point: (typeof points.value)[number]): string {
 </script>
 
 <template>
-  <figure v-if="points.length" :aria-labelledby="headingId" class="min-w-0 rounded-lg border border-border-soft bg-white p-4 sm:p-5">
+  <figure v-if="points.length" :aria-labelledby="headingId" class="min-w-0">
     <figcaption :id="headingId" class="text-base font-semibold text-heading">Proyectos y costo por provincia</figcaption>
     <p class="mt-1 text-xs leading-5">Cada punto representa una provincia con costo informado.</p>
 

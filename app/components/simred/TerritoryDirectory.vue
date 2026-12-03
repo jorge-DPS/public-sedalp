@@ -23,9 +23,9 @@ const filtered = computed(() => {
 </script>
 
 <template>
-  <aside class="flex min-w-0 flex-col bg-white px-4 py-5 sm:px-5" :aria-label="label">
+  <aside class="flex min-w-0 flex-col bg-white px-4 py-4 sm:px-5" :aria-label="label">
     <h3 class="text-base font-semibold">{{ label }}</h3>
-    <label :for="searchId" class="mt-4 block text-xs font-semibold text-heading">Buscar por nombre</label>
+    <label :for="searchId" class="mt-3 block text-xs font-semibold text-heading">Buscar por nombre</label>
     <input
       :id="searchId"
       v-model="search"
@@ -34,7 +34,7 @@ const filtered = computed(() => {
       maxlength="150"
       autocomplete="off"
       placeholder="Escribe un nombre…"
-      class="mt-2 min-h-11 w-full rounded-md border border-brand-navy/25 px-3 text-sm text-heading"
+      class="mt-1.5 min-h-11 w-full rounded-sm border border-brand-gray px-3 text-sm text-heading placeholder:text-muted"
     >
     <p v-if="loading" role="status" class="mt-4 text-sm">Cargando territorios…</p>
     <div v-else-if="error" class="mt-4 text-sm" role="alert">
@@ -44,7 +44,7 @@ const filtered = computed(() => {
     <template v-else>
       <p role="status" class="mt-3 text-xs text-body">{{ filtered.length }} de {{ items.length }} resultados</p>
       <p v-if="!filtered.length" class="mt-4 text-sm">{{ search ? 'No encontramos coincidencias.' : 'No hay territorios disponibles.' }}</p>
-      <ul v-else class="mt-2 max-h-72 divide-y divide-border-soft overflow-y-auto overscroll-contain lg:max-h-88">
+      <ul v-else class="mt-2 max-h-72 divide-y divide-border-soft overflow-y-auto overscroll-contain border-y border-border-soft lg:max-h-96">
         <li v-for="item in filtered" :key="item.id">
           <NuxtLink
             :to="territoryLink(level, item.id, origin)"

@@ -17,3 +17,12 @@ export function publicQueryInteger(value: unknown): number | undefined {
   const number = Number(value)
   return Number.isSafeInteger(number) ? number : undefined
 }
+
+const otherInstitutionColors = ['#645489', '#45664f', '#9d5551', '#14786e', '#29476e']
+
+export function investmentInstitutionColor(code?: string | null, id?: number | null): string {
+  const normalized = code?.toUpperCase()
+  if (normalized === 'GADLP') return '#886f38'
+  if (normalized === 'ABC') return '#426785'
+  return otherInstitutionColors[(id ?? 0) % otherInstitutionColors.length] ?? '#645489'
+}

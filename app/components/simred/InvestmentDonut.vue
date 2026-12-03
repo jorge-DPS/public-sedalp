@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { InvestmentMetricRow } from '~/types/investment'
+import { investmentInstitutionColor } from '~/utils/investment'
 
 const props = defineProps<{ title: string; rows: InvestmentMetricRow[] }>()
 const headingId = useId()
-const colors = ['#29476e', '#946823', '#14786e', '#9d5551', '#715c94', '#557c99', '#667743']
+const visibleInstitutions = 7
 const formatPercent = new Intl.NumberFormat('es-BO', { style: 'percent', maximumFractionDigits: 1 })
 const selection = ref<string>()
 const preview = ref<string>()
@@ -12,21 +13,21 @@ const active = computed(() => preview.value ?? selection.value)
 const distribution = computed(() => {
   const categories = props.rows
     .filter(({ metrics }) => metrics.project_count > 0)
-    .map(({ category, metrics }) => ({ key: String(category.id ?? category.name), label: category.name, count: metrics.project_count }))
+    .map(({ category, metrics }) => ({ key: String(category.id ?? category.name), label: category.name, count: metrics.project_count, color: investmentInstitutionColor(category.code, category.id) }))
     .sort((first, second) => second.count - first.count)
-  const visible = categories.slice(0, colors.length)
-  const others = categories.slice(colors.length)
+  const visible = categories.slice(0, visibleInstitutions)
+  const others = categories.slice(visibleInstitutions)
   const total = categories.reduce((sum, { count }) => sum + count, 0)
 
   if (others.length) {
-    visible.push({ key: '__other', label: 'Otras categorías', count: others.reduce((sum, { count }) => sum + count, 0) })
+    visible.push({ key: '__other', label: 'Otras instituciones', color: '#727783', count: others.reduce((sum, { count }) => sum + count, 0) })
   }
 
   let cumulative = 0
-  const slices = visible.map((category, index) => {
+  const slices = visible.map((category) => {
     const start = cumulative / total
     cumulative += category.count
-    return { ...category, color: colors[index] ?? '#727783', start, end: cumulative / total }
+    return { ...category, start, end: cumulative / total }
   })
 
   return { total, slices }
@@ -42,8 +43,8 @@ const gradient = computed(() => {
 </script>
 
 <template>
-  <figure v-if="distribution.total" class="min-w-0 rounded-lg border border-border-soft bg-white p-4 sm:p-5" :aria-labelledby="headingId">
-    <figcaption :id="headingId" class="text-base font-semibold text-heading">{{ title }}</figcaption>
+  <figure v-if="distribution.total" class="min-w-0" :aria-labelledby="headingId">
+    <figcaption :id="headingId" class="text-sm font-semibold text-heading">{{ title }}</figcaption>
     <p class="sr-only">{{ distribution.total }} proyectos en esta distribución.</p>
     <div class="mt-4 grid min-w-0 items-center gap-4 min-[465px]:grid-cols-[auto_minmax(0,1fr)]">
       <div

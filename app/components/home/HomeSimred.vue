@@ -3,23 +3,38 @@ import { ArrowRight } from "@lucide/vue";
 </script>
 
 <template>
-  <section id="simred" class="section-spacing scroll-mt-20 border-y border-border-soft bg-brand-cream" aria-labelledby="home-simred-title">
-    <AppContainer class="grid gap-7 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12">
+  <section id="simred" class="scroll-mt-24 border-b border-border-soft bg-surface-soft py-8 sm:py-11" aria-labelledby="home-simred-title">
+    <AppContainer class="grid items-start gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12">
       <div>
-        <h2 id="home-simred-title" class="text-balance text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
-          SIMRED
+        <h2 id="home-simred-title" class="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">
+          Observatorio territorial SIMRED
         </h2>
-        <p class="mt-2 text-base font-semibold text-heading">Sistema de Información Municipal y Regional</p>
-        <p class="mt-4 max-w-[54ch] text-sm leading-7 text-body sm:text-base">
-          Explora el departamento de La Paz por regiones, provincias y municipios. Consulta la cartografía publicada y los proyectos de inversión vinculados a cada territorio.
+        <p class="mt-3 max-w-[56ch] text-sm leading-6 text-body sm:text-base sm:leading-7">
+          Consulta mapas, inversión pública, autoridades y documentos de los municipios del departamento de La Paz.
         </p>
-        <BaseButton to="/simred" class="mt-6">
-          Explorar el territorio
-          <ArrowRight :size="18" :stroke-width="1.75" aria-hidden="true" />
-        </BaseButton>
+        <ul class="mt-4 max-w-[35rem] divide-y divide-border-soft border-y border-border-soft">
+          <li>
+            <NuxtLink to="/simred" class="flex min-h-11 items-center justify-between gap-3 py-2 text-sm font-semibold text-heading underline-offset-4 hover:underline">
+              Explorar el territorio
+              <ArrowRight :size="17" :stroke-width="1.75" class="shrink-0 text-brand-copper-dark" aria-hidden="true" />
+            </NuxtLink>
+          </li>
+          <li>
+            <NuxtLink to="/simred#inversion" class="flex min-h-11 items-center justify-between gap-3 py-2 text-sm font-semibold text-heading underline-offset-4 hover:underline">
+              Consultar inversiones
+              <ArrowRight :size="17" :stroke-width="1.75" class="shrink-0 text-brand-copper-dark" aria-hidden="true" />
+            </NuxtLink>
+          </li>
+          <li>
+            <NuxtLink to="/simred/cartografia" class="flex min-h-11 items-center justify-between gap-3 py-2 text-sm font-semibold text-heading underline-offset-4 hover:underline">
+              Ver capas temáticas
+              <ArrowRight :size="17" :stroke-width="1.75" class="shrink-0 text-brand-copper-dark" aria-hidden="true" />
+            </NuxtLink>
+          </li>
+        </ul>
       </div>
 
-      <div class="min-w-0 overflow-hidden rounded-card border border-border-soft bg-white">
+      <div class="min-w-0 overflow-hidden border border-border-soft bg-white">
         <LazySimredMapPreview hydrate-on-visible />
       </div>
     </AppContainer>

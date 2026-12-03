@@ -26,7 +26,7 @@ const tiles = computed(() => {
 </script>
 
 <template>
-  <figure v-if="total" :aria-labelledby="headingId" class="min-w-0 rounded-lg border border-border-soft bg-white p-4 sm:p-5">
+  <figure v-if="total" :aria-labelledby="headingId" class="min-w-0 border-t border-border-soft pt-5">
     <figcaption :id="headingId" class="text-base font-semibold text-heading">Disponibilidad del costo</figcaption>
     <p class="mt-1 text-xs leading-5 text-body">Cada cuadro representa aproximadamente el 1 % de los proyectos.</p>
     <div class="mt-4 grid items-center gap-4 min-[465px]:grid-cols-[7.25rem_minmax(0,1fr)]">
