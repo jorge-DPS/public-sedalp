@@ -22,6 +22,7 @@ interface PoaDocument {
   original_filename: string | null;
 }
 const { public: { apiBase } } = useRuntimeConfig();
+const scopeKey = props.scope.level + ":" + (props.scope.id ?? "all");
 const municipalitySelection = shallowRef<number>();
 const poaSelection = shallowRef<number>();
 const versionSelection = shallowRef<number>();
@@ -32,7 +33,7 @@ const municipalityName = computed(() => props.scope.level === "municipality" ? p
 const poaPath = computed(() => municipalityId.value ? "/public/municipalities/" + municipalityId.value + "/poas" : undefined);
 
 function usePoaRecords<T>(key: string, path: ComputedRef<string | undefined>) {
-  const result = useLazyAsyncData(key, async (_, { signal }) => {
+  const result = useLazyAsyncData(key + ":" + scopeKey, async (_, { signal }) => {
     const url = path.value;
     const records: T[] = [];
     if (!url) return { url, records };
@@ -47,7 +48,7 @@ function usePoaRecords<T>(key: string, path: ComputedRef<string | undefined>) {
       lastPage = result.meta.last_page;
     } while (++page <= lastPage);
     return { url, records };
-  }, { watch: [path] });
+  }, { watch: [path], dedupe: "cancel" });
   const records = computed(() => result.data.value?.url === path.value ? result.data.value?.records ?? [] : []);
   return { records, status: result.status, error: result.error, retry: result.refresh };
 }
@@ -86,7 +87,7 @@ function downloadUrl(id: number) {
 </script>
 
 <template>
-  <section aria-labelledby="municipal-budget-title" class="min-w-0 space-y-5 pb-8 text-body">
+  <section aria-labelledby="municipal-budget-title" class="@container min-w-0 space-y-4 pb-5 text-body">
     <header>
       <h2 id="municipal-budget-title" class="text-xl font-semibold text-heading">Programas de operaciones anuales</h2>
       <p class="mt-2 max-w-3xl text-sm leading-relaxed">Consulta los programas de operaciones anuales publicados por municipio, con la gestión, las versiones y sus documentos.</p>
@@ -101,7 +102,7 @@ function downloadUrl(id: number) {
     </div>
     <p v-if="scope.level !== 'municipality' && !municipalities.length" class="border-y border-border-soft py-4 text-sm">No hay municipios disponibles para este territorio.</p>
 
-    <section v-if="municipalityId" aria-labelledby="poa-list-title" class="space-y-4 border-t border-border-soft pt-4">
+    <section v-if="municipalityId" aria-labelledby="poa-list-title" class="space-y-4 border border-border-soft bg-white p-4">
       <h3 id="poa-list-title" class="text-lg font-semibold text-heading">POA de {{ municipalityName }}</h3>
       <p v-if="poaStatus === 'pending'" class="text-sm" role="status">Consultando las gestiones publicadas…</p>
       <div v-else-if="poaError" class="text-sm" role="alert">
@@ -109,7 +110,7 @@ function downloadUrl(id: number) {
       </div>
       <p v-else-if="!selectedPoa" class="text-sm">Este municipio no tiene POA publicado en SIMRED.</p>
       <template v-else>
-        <div class="grid gap-3 sm:grid-cols-2">
+        <div class="grid gap-3 @min-[30rem]:grid-cols-2">
           <div class="min-w-0 text-sm font-semibold text-heading">
             <label for="poa-fiscal-year">Gestión</label>
             <select
@@ -138,7 +139,7 @@ function downloadUrl(id: number) {
           </div>
           <p v-else class="self-end pb-2 text-sm">Esta gestión no tiene versiones publicadas.</p>
         </div>
-        <div v-if="selectedVersion" class="border-y border-border-soft py-3">
+        <div v-if="selectedVersion" class="border-t border-border-soft pt-3">
           <h4 class="font-semibold text-heading">Documentos publicados</h4>
           <p v-if="publicationDate(selectedVersion.published_at)" class="mt-1 text-xs">Versión publicada el {{ publicationDate(selectedVersion.published_at) }}.</p>
           <p v-if="documentStatus === 'pending'" class="py-3 text-sm" role="status">Consultando los documentos…</p>
@@ -149,7 +150,7 @@ function downloadUrl(id: number) {
           <ul v-else class="mt-2 divide-y divide-border-soft">
             <li v-for="document in documents" :key="document.id" class="flex flex-wrap items-center justify-between gap-x-3 py-2 text-sm">
               <span class="min-w-0 break-words">{{ document.title || document.original_filename || "Documento del POA" }}</span>
-              <a :href="downloadUrl(document.id)" class="inline-flex min-h-10 items-center font-semibold text-heading underline underline-offset-4">
+              <a :href="downloadUrl(document.id)" class="inline-flex min-h-11 items-center font-semibold text-heading underline underline-offset-4">
                 Descargar PDF<span class="sr-only"> {{ document.title || document.original_filename || document.id }}</span>
               </a>
             </li>

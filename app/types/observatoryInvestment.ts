@@ -1,3 +1,8 @@
+import type { RouteLocationRaw } from "vue-router";
+import type { TerritoryLevel } from "~/types/observatory";
+
+export type InvestmentTerritoryLink = (level: TerritoryLevel, id?: number | null) => RouteLocationRaw;
+
 export interface InvestmentEnvelope<T> {
   data: T;
 }
@@ -16,6 +21,7 @@ export interface InvestmentCategory {
 export interface InvestmentMetrics {
   project_count: number;
   has_registered_data: boolean;
+  conditions: { new_count: number; continuing_count: number; unknown_count: number };
   total_cost: {
     known_amount_bob: string | null;
     reported_positive_count: number;

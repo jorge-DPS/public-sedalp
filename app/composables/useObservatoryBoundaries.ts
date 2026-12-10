@@ -19,9 +19,13 @@ export function observatoryBoundaryId(feature: ObservatoryBoundary, level: Obser
   return feature.properties[level === "region" ? "region_id" : level === "province" ? "province_id" : "municipality_id"];
 }
 
+export function useObservatoryBoundaryCache() {
+  return useState<BoundaryCache>("simred:observatory-boundaries", () => shallowRef({}));
+}
+
 export function useObservatoryBoundaries(levels: Ref<ObservatoryBoundaryLevel[]>) {
   const { public: { apiBase } } = useRuntimeConfig();
-  const boundaries = useState<BoundaryCache>("simred:observatory-boundaries", () => shallowRef({}));
+  const boundaries = useObservatoryBoundaryCache();
   const pending = reactive(new Set<ObservatoryBoundaryLevel>());
   const failures = reactive(new Set<ObservatoryBoundaryLevel>());
   const requests = new Map<ObservatoryBoundaryLevel, AbortController>();
