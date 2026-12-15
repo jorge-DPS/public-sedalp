@@ -1,4 +1,0 @@
-<template>
-  <SimredMapShell compact />
-</template>
-
