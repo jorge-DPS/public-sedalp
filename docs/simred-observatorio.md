@@ -1,5 +1,7 @@
 # Observatorio Territorial SIMRED
 
+> Desde el rediseño v4, `/simred` es el dashboard territorial descrito en [SIMRED · Dashboard territorial](simred-dashboard-territorial.md). Este documento conserva las decisiones de las fases anteriores; los componentes del atlas y los datos de demostración se retiraron.
+
 La implementación actual se describe en [Atlas territorial multisectorial de SIMRED](simred-atlas-multisectorial.md). Las secciones de diseño de la pantalla inicial y de las fichas documentan las fases anteriores.
 
 ## Diseño
