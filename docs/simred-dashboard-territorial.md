@@ -92,3 +92,22 @@ Los totales de región, provincia y departamento siempre se piden agregados al b
 - **Límite de la API pública**: `throttle:public-api` permite 120 consultas por minuto por IP. Una pantalla hace entre 6 y 16 consultas, y en el render del servidor todas salen de la IP de Nuxt. Con varias visitas por minuto el backend responderá 429. Conviene excluir la IP del servidor Nuxt del límite o subirlo para ella.
 - Ficha técnica descargable y los íconos de animales de cada región.
 - Población, cobertura de servicios y demás indicadores del Censo 2024.
+
+## Rediseño SITD (16/12/2026)
+
+Sigue las maquetas `maqueta-sitd/sitd-5` (departamental, «Proyectos e inversión») y `sitd-6` (Regiones, «Elija una región»). Reemplaza la portada, las migas y las pestañas de temática del rediseño v4 en `/simred`.
+
+- **Hero a todo lo ancho** (`SitdHero.vue`) con el título «Sistema de Información Territorial Departamental · SITD» y las cifras 7 · 20 · 87 del catálogo. La imagen `app/assets/images/simred/sitd-hero-regiones.webp` es un panorama ilustrado de las 7 regiones (de la Amazonía al Altiplano Sur, con el Illimani, el Titicaca y el Sajama); cada cumbre lleva el color de su región publicado en la API. Se regenera con `scripts/make-simred-hero.mjs`. La cabecera institucional conserva «SIMRED» en el menú.
+- **Pestañas de escala**: Departamental, Regiones, Provincias y Municipios. `/simred/regiones`, `/provincias` y `/municipios` sin identificador abren el primero por nombre. Solo «Proyectos e inversión» está activa; las demás temáticas aparecen en gris hasta que haya datos. `?tema=` ya no se usa.
+- **Datos**: `useSitdScope` pide `/investment/dashboard`, `/investment/distributions` y todas las páginas de `/investment/projects` con el filtro del territorio. El avance por temática, región, provincia y municipio se calcula sobre esa lista: un proyecto que toca varios territorios cuenta completo en cada uno, igual que en Laravel. Las cifras coinciden con las maquetas (206 proyectos, 12.367,5 MM Bs, 34 % avanzan; Altiplano Norte 31 proyectos, 1.374,0 MM Bs, 48 %).
+- **Mapa**: en el departamento cada región se pinta con su semáforo de avance (`fills` en `SimredTerritoryMap`).
+- **Pendiente**: «Descargar ficha técnica (PDF)» no se muestra porque no hay endpoint; el círculo «mascota» espera los íconos de región. La matriz de municipios reutiliza `SimredMatrix` (nombres en celdas) en lugar de los puntos numerados de la maqueta.
+
+Verificación: `npx nuxt typecheck`, `npm run build`, `git diff --check` y Playwright (Edge) en `/simred`, `/simred/regiones/6`, `/simred/provincias` y `/simred/municipios/5` a 1440×900 y 390×844, sin desbordamiento horizontal ni errores de consola. Capturas: `docs/simred-capturas/sitd-*.png`.
+
+### Ajustes del 16/12/2026 (tarde)
+
+- Sin íconos. Los títulos de sección llevan un filete cobre; las barras de cabecera son azul institucional con acento cobre (departamento) o con el color de la región (territorios). Las cifras van en azul; solo el semáforo usa verde, ámbar y rojo.
+- La lista «Elija una región/provincia» vive junto al mapa, en la columna fija; en pantallas menores a 1280 px pasa a una fila desplazable sobre el mapa.
+- Orden de los bloques: cifras, estado de los proyectos, tabla por región o provincia, matriz de municipios, avance por temática, quién ejecuta (departamento), proyectos de mayor inversión y conclusión.
+- El contenido ocupa todo el ancho con márgenes pequeños; las leyendas van debajo del mapa.

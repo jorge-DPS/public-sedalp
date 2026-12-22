@@ -13,6 +13,10 @@ const props = defineProps<{
   catalog: SimredCatalog;
   topic: SimredTopic;
   panel?: SimredPanelData;
+  /** Color de relleno por región en el departamento (semáforo de avance). */
+  fills?: Record<number, string>;
+  /** Sin leyenda superpuesta: la página la muestra fuera del mapa. */
+  bare?: boolean;
 }>();
 const emit = defineEmits<{ select: [id: number] }>();
 
@@ -42,6 +46,13 @@ const legend = computed(() => {
       title: `${props.topic.label} · MM Bs por ${c.level === "department" ? "región" : "municipio"}`,
       items: [...classes.value.labels.map((label, index) => ({ label, color: greenScale[index] ?? noDataColor })), { label: "sin proyectos", color: noDataColor }],
       hint: c.level === "department" ? "Clic en una región para entrar." : c.level === "municipality" ? undefined : "Clic en un municipio para ver su ficha.",
+    };
+  }
+  if (c.level === "department" && props.fills) {
+    return {
+      title: "Semáforo de avance por región",
+      items: [{ label: "2 de 3 o más", color: "#3F7D58" }, { label: "40 % a 2 de 3", color: "#C9962E" }, { label: "menos de 40 %", color: "#B5473A" }],
+      hint: "Clic en una región para entrar.",
     };
   }
   if (c.level === "department") return { title: "Departamento de La Paz", items: [], hint: "Cada color es una región. Clic en una región para entrar." };
@@ -87,7 +98,7 @@ function draw(): void {
       const id = observatoryBoundaryId(feature, "region");
       if (id === undefined) continue;
       const name = regionShortName(feature.properties.name);
-      const fill = thematic.value ? classColor(values.value.get(id) ?? 0, classes.value) : territoryColor(feature.properties.color ?? null);
+      const fill = props.fills?.[id] ?? (thematic.value ? classColor(values.value.get(id) ?? 0, classes.value) : territoryColor(feature.properties.color ?? null));
       add(feature, { color: "#FFFFFF", weight: 1.4, fillColor: fill, fillOpacity: thematic.value ? 0.9 : 0.62, opacity: 1 }, { id, name, fit: true, click: true });
     }
   } else {
@@ -147,7 +158,7 @@ function init(element: HTMLDivElement): void {
 // El contenedor puede montarse después del componente (envoltorio de cliente de Nuxt).
 watch(host, (element) => { if (element) init(element); }, { immediate: true, flush: "post" });
 
-watch(() => [props.context.level, props.context.id, props.topic.id, props.panel, boundaries.value, loading.value], draw);
+watch(() => [props.context.level, props.context.id, props.topic.id, props.panel, props.fills, boundaries.value, loading.value], draw);
 
 onBeforeUnmount(() => {
   resize?.disconnect();
@@ -159,7 +170,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="relative h-full w-full">
     <div ref="host" class="simred-map h-full w-full" role="region" :aria-label="'Mapa de ' + context.title" />
-    <div class="pointer-events-none absolute bottom-6 left-4 z-[500] max-w-[calc(100%-2rem)] bg-[#F7F6F1]/95 px-3 py-2 text-[12.5px] text-[#3E444D] sm:left-6 sm:max-w-[22rem]">
+    <div v-if="!bare" class="pointer-events-none absolute bottom-6 left-4 z-[500] max-w-[calc(100%-2rem)] bg-[#F7F6F1]/95 px-3 py-2 text-[12.5px] text-[#3E444D] sm:left-6 sm:max-w-[22rem]">
       <p class="font-semibold text-heading">{{ legend.title }}</p>
       <ul v-if="legend.items.length" class="mt-1 flex flex-wrap gap-x-3 gap-y-1">
         <li v-for="item in legend.items" :key="item.label" class="flex items-center gap-1.5">
