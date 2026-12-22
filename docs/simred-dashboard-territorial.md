@@ -111,3 +111,15 @@ Verificación: `npx nuxt typecheck`, `npm run build`, `git diff --check` y Playw
 - La lista «Elija una región/provincia» vive junto al mapa, en la columna fija; en pantallas menores a 1280 px pasa a una fila desplazable sobre el mapa.
 - Orden de los bloques: cifras, estado de los proyectos, tabla por región o provincia, matriz de municipios, avance por temática, quién ejecuta (departamento), proyectos de mayor inversión y conclusión.
 - El contenido ocupa todo el ancho con márgenes pequeños; las leyendas van debajo del mapa.
+
+## Rediseño v10 (22/12/2026)
+
+Sigue las maquetas `docs/maquetas-sitd-v10/` (departamental, región Altiplano Norte, municipio Achacachi y departamental · servicios básicos). Pensado para el público general: fondo `#F1F2F2`, sin tarjetas ni íconos, «obras» en vez de proyectos y «millones de bolivianos» en los titulares.
+
+- **Colores**: solo el semáforo indica estado. Verde `#3F7D58` = 2 de cada 3 obras o más en marcha o terminadas; dorado `#C9A23A` = entre 40 % y 2 de 3; rojo `#B4473D` = menos de 40 %; gris `#B9BCBF` = sin datos u obras. En una temática, el mapa y las barras usan verdes por inversión.
+- **Página**: hero bajo, línea «Cómo leer», mapa fijo a la izquierda con la leyenda debajo y, a la derecha, pestañas de nivel y de tema (`?tema=`, se conserva al cambiar de nivel). Población, Educación y Salud quedan en gris hasta tener sus indicadores; los demás temas se activan si hay obras en el territorio.
+- **Panel** (`SitdPanel.vue`): titular, tres cifras (solo el avance va con anillo), un gráfico según el nivel (tabla por región, matriz 3×3 de municipios, lista de obras o barras del tema) y «Lo que todavía falta», calculado de los datos.
+- **Quitados**: anillos por temática, barra apilada de estados, recuadro de conclusión, «quién ejecuta» y la lista de proyectos de mayor inversión.
+- **Pendiente**: «Descargar ficha técnica (PDF)» no se muestra porque la API pública no tiene ese endpoint. El menú «SIMRED» de la cabecera apunta a `/#simred` y no se marca activo en `/simred`; cambiarlo toca la cabecera común.
+
+Verificación: `npx nuxt typecheck`, `npm run build`, `git diff --check` y Playwright (Edge) a 1440 y 390 px sin desbordamiento ni errores de consola. Capturas: `docs/simred-capturas/v10-*.png`.

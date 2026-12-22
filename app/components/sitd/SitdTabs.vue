@@ -2,7 +2,14 @@
 import type { RouteLocationRaw } from "vue-router";
 import type { SimredLevel } from "~/composables/useSimredData";
 
-const props = defineProps<{ level: SimredLevel; links: Record<SimredLevel, RouteLocationRaw> }>();
+export interface SitdTopicTab {
+  id: string;
+  label: string;
+  /** Sin enlace: el tema todavía no tiene datos aquí y queda en gris. */
+  to?: RouteLocationRaw;
+}
+
+defineProps<{ level: SimredLevel; links: Record<SimredLevel, RouteLocationRaw>; topics: readonly SitdTopicTab[]; topic: string }>();
 
 const tabs: { level: SimredLevel; label: string }[] = [
   { level: "department", label: "Departamental" },
@@ -10,32 +17,35 @@ const tabs: { level: SimredLevel; label: string }[] = [
   { level: "province", label: "Provincias" },
   { level: "municipality", label: "Municipios" },
 ];
-
-/** Temáticas que se activan cuando lleguen sus datos (Censo 2024 del INE y otras fuentes). */
-const pending = ["Población", "Educación", "Salud", "Servicios básicos", "Medio ambiente", "Economía", "Turismo y cultura"];
-const current = computed(() => props.level);
 </script>
 
 <template>
   <div>
-    <nav aria-label="Escala territorial" class="flex gap-1 overflow-x-auto border-b border-border-soft [scrollbar-width:none]">
+    <nav aria-label="Nivel territorial" class="flex gap-8 overflow-x-auto [scrollbar-width:none]">
       <NuxtLink
         v-for="tab in tabs"
         :key="tab.level"
         :to="links[tab.level]"
-        :aria-current="tab.level === current ? 'page' : undefined"
+        :aria-current="tab.level === level ? 'page' : undefined"
         :class="[
-          '-mb-px flex shrink-0 items-center gap-2 border-b-[3px] px-3 py-3 text-[14.5px] first:pl-0',
-          tab.level === current ? 'border-brand-copper font-semibold text-heading' : 'border-transparent text-[#5E636B] hover:text-heading',
+          'shrink-0 border-b-2 pb-3 pt-1 text-[17px]',
+          tab.level === level ? 'border-[#A98A3F] font-semibold text-[#1D2532]' : 'border-transparent text-[#5E636B] hover:text-[#1D2532]',
         ]"
-      >{{ tab.label }}
-      </NuxtLink>
+      >{{ tab.label }}</NuxtLink>
     </nav>
-    <div class="mt-4 flex items-center gap-2 overflow-x-auto [scrollbar-width:none]">
-      <span class="shrink-0 pr-1 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#6E5A2C]">Temática</span>
-      <span class="shrink-0 rounded-full bg-brand-navy px-3.5 py-1.5 text-[13px] font-semibold text-white" aria-current="true">Proyectos e inversión</span>
-      <span v-for="label in pending" :key="label" class="shrink-0 px-2 py-1.5 text-[13px] text-[#8A8D92]" aria-disabled="true">{{ label }}</span>
-    </div>
-    <p class="mt-1 text-[12px] text-[#5E636B]">Las temáticas en gris se activan cuando se carguen sus datos (Censo 2024 del INE y otras fuentes).</p>
+    <nav aria-label="Tema" class="mt-4 flex gap-x-3 overflow-x-auto border-b border-[#D5D7D9] [scrollbar-width:none]">
+      <template v-for="item in topics" :key="item.id">
+        <NuxtLink
+          v-if="item.to"
+          :to="item.to"
+          :aria-current="item.id === topic ? 'true' : undefined"
+          :class="[
+            '-mb-px shrink-0 border-b-2 pb-2.5 text-[13px]',
+            item.id === topic ? 'border-[#3F7D58] font-semibold text-[#2F6B49]' : 'border-transparent text-[#1D2532] hover:border-[#B9BCBF]',
+          ]"
+        >{{ item.label }}</NuxtLink>
+        <span v-else class="shrink-0 cursor-default pb-2.5 text-[13px] text-[#A9ACB0]" title="Todavía sin datos">{{ item.label }}</span>
+      </template>
+    </nav>
   </div>
 </template>

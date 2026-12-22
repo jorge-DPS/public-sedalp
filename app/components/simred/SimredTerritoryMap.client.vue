@@ -15,13 +15,15 @@ const props = defineProps<{
   panel?: SimredPanelData;
   /** Color de relleno por región en el departamento (semáforo de avance). */
   fills?: Record<number, string>;
+  /** Inversión por región o municipio (MM Bs en bolivianos) para pintar un tema en verdes. */
+  costs?: Record<number, number>;
   /** Sin leyenda superpuesta: la página la muestra fuera del mapa. */
   bare?: boolean;
 }>();
 const emit = defineEmits<{ select: [id: number] }>();
 
 const host = useTemplateRef<HTMLDivElement>("host");
-const thematic = computed(() => props.topic.sectors.length > 0);
+const thematic = computed(() => props.costs !== undefined || (!props.fills && props.topic.sectors.length > 0));
 const regionId = computed(() => props.context.level === "region" ? props.context.id : props.context.region?.id);
 
 const levels = computed<ObservatoryBoundaryLevel[]>(() => {
@@ -36,11 +38,27 @@ const drawnMunicipalities = computed(() => {
   return new Set(props.context.level === "region" ? props.context.memberIds : ids);
 });
 const members = computed(() => new Set(props.context.memberIds));
-const values = computed(() => new Map((props.panel?.children ?? []).map((row) => [row.id, row.cost])));
+const values = computed(() => props.costs
+  ? new Map(Object.entries(props.costs).map(([id, cost]) => [Number(id), cost]))
+  : new Map((props.panel?.children ?? []).map((row) => [row.id, row.cost])));
 const classes = computed(() => classesFor([...values.value.values()]));
+/** Con «costs»: cuatro tonos según la parte del máximo, para que se note la diferencia entre pocos territorios. */
+const maxCost = computed(() => Math.max(0, ...values.value.values()));
+function fillFor(id: number): string {
+  const value = values.value.get(id) ?? 0;
+  if (props.costs === undefined) return classColor(value, classes.value);
+  if (!(value > 0) || !(maxCost.value > 0)) return noDataColor;
+  return greenScale[Math.min(3, Math.floor((value / maxCost.value) * 4))] ?? greenScale[3];
+}
 
 const legend = computed(() => {
   const c = props.context;
+  if (props.costs !== undefined) {
+    const others = (c.regionMemberIds?.length ?? 1) - 1;
+    if (c.level === "department") return { title: "Departamento de La Paz", items: [], hint: "Clic en una región para entrar." };
+    if (c.level === "municipality") return { title: c.name, items: [], hint: c.region ? `Resaltado dentro de su región. Los otros ${others} municipios de ${c.region.name} quedan atenuados.` : undefined };
+    return { title: c.name, items: [], hint: "Clic en un municipio para ver su ficha." };
+  }
   if (thematic.value) {
     return {
       title: `${props.topic.label} · MM Bs por ${c.level === "department" ? "región" : "municipio"}`,
@@ -49,16 +67,13 @@ const legend = computed(() => {
     };
   }
   if (c.level === "department" && props.fills) {
-    return {
-      title: "Semáforo de avance por región",
-      items: [{ label: "2 de 3 o más", color: "#3F7D58" }, { label: "40 % a 2 de 3", color: "#C9962E" }, { label: "menos de 40 %", color: "#B5473A" }],
-      hint: "Clic en una región para entrar.",
-    };
+    return { title: "Departamento de La Paz", items: [], hint: "Clic en una región para entrar." };
   }
   if (c.level === "department") return { title: "Departamento de La Paz", items: [], hint: "Cada color es una región. Clic en una región para entrar." };
   if (c.level === "region") return { title: c.name, items: [{ label: "Región", color: c.color }, { label: "Límite municipal", color: "#C9C4D2" }], hint: "Clic en un municipio para ver su ficha." };
   if (c.level === "province") return { title: c.title, items: [], hint: `Se resaltan los ${c.members.length} municipios de la provincia${c.region ? " dentro de su región" : ""}.` };
-  return { title: c.name, items: [], hint: c.region ? "Resaltado dentro de su región." : "Límite municipal." };
+  const others = (c.regionMemberIds?.length ?? 1) - 1;
+  return { title: c.name, items: [], hint: c.region ? `Resaltado dentro de su región. Los otros ${others} municipios de ${c.region.name} quedan atenuados.` : "Límite municipal." };
 });
 
 let map: L.Map | undefined;
@@ -98,8 +113,8 @@ function draw(): void {
       const id = observatoryBoundaryId(feature, "region");
       if (id === undefined) continue;
       const name = regionShortName(feature.properties.name);
-      const fill = props.fills?.[id] ?? (thematic.value ? classColor(values.value.get(id) ?? 0, classes.value) : territoryColor(feature.properties.color ?? null));
-      add(feature, { color: "#FFFFFF", weight: 1.4, fillColor: fill, fillOpacity: thematic.value ? 0.9 : 0.62, opacity: 1 }, { id, name, fit: true, click: true });
+      const fill = props.fills?.[id] ?? (thematic.value ? fillFor(id) : territoryColor(feature.properties.color ?? null));
+      add(feature, { color: "#FFFFFF", weight: 1.4, fillColor: fill, fillOpacity: thematic.value ? 0.9 : props.fills ? 0.8 : 0.62, opacity: 1 }, { id, name, fit: true, click: true });
     }
   } else {
     const ownRegion = regionFeatures.find((feature) => observatoryBoundaryId(feature, "region") === regionId.value);
@@ -111,12 +126,12 @@ function draw(): void {
       const name = feature.properties.name;
       let style: L.PathOptions;
       if (thematic.value) {
-        const fill = classColor(values.value.get(id) ?? 0, classes.value);
+        const fill = fillFor(id);
         style = c.level === "municipality"
           ? { color: inside ? "#1D2532" : "#FFFFFF", weight: inside ? 2.6 : 1, fillColor: fill, fillOpacity: inside ? 0.95 : 0.45, opacity: 1 }
           : { color: "#FFFFFF", weight: 1, fillColor: inside ? fill : noDataColor, fillOpacity: inside ? 0.92 : 0.35, opacity: 1 };
       } else if (c.level === "region") {
-        style = { color: "#FFFFFF", weight: 1.2, fillColor: regionColor, fillOpacity: 0.32, opacity: 0.95 };
+        style = { color: "#FFFFFF", weight: 1.2, fillColor: regionColor, fillOpacity: 0.5, opacity: 0.95 };
       } else {
         style = inside
           ? { color: c.level === "municipality" ? "#1D2532" : regionColor, weight: c.level === "municipality" ? 2.6 : 1.4, fillColor: regionColor, fillOpacity: c.level === "municipality" ? 0.85 : 0.6, opacity: 1 }
@@ -158,7 +173,7 @@ function init(element: HTMLDivElement): void {
 // El contenedor puede montarse después del componente (envoltorio de cliente de Nuxt).
 watch(host, (element) => { if (element) init(element); }, { immediate: true, flush: "post" });
 
-watch(() => [props.context.level, props.context.id, props.topic.id, props.panel, props.fills, boundaries.value, loading.value], draw);
+watch(() => [props.context.level, props.context.id, props.topic.id, props.panel, props.fills, props.costs, boundaries.value, loading.value], draw);
 
 onBeforeUnmount(() => {
   resize?.disconnect();
@@ -170,8 +185,8 @@ onBeforeUnmount(() => {
 <template>
   <div class="relative h-full w-full">
     <div ref="host" class="simred-map h-full w-full" role="region" :aria-label="'Mapa de ' + context.title" />
-    <div v-if="!bare" class="pointer-events-none absolute bottom-6 left-4 z-[500] max-w-[calc(100%-2rem)] bg-[#F7F6F1]/95 px-3 py-2 text-[12.5px] text-[#3E444D] sm:left-6 sm:max-w-[22rem]">
-      <p class="font-semibold text-heading">{{ legend.title }}</p>
+    <div v-if="!bare" class="pointer-events-none absolute bottom-5 left-5 z-[500] max-w-[calc(100%-2.5rem)] bg-white/85 px-3 py-2 text-[13px] text-[#3E444D] sm:max-w-[24rem]">
+      <p class="font-semibold text-[#1D2532]">{{ legend.title }}</p>
       <ul v-if="legend.items.length" class="mt-1 flex flex-wrap gap-x-3 gap-y-1">
         <li v-for="item in legend.items" :key="item.label" class="flex items-center gap-1.5">
           <span class="inline-block size-3" :style="{ background: item.color }" aria-hidden="true" />{{ item.label }}
@@ -194,7 +209,7 @@ onBeforeUnmount(() => {
 }
 .simred-map :deep(.simred-tiles) {
   filter: grayscale(1) contrast(0.9) brightness(1.08);
-  opacity: 0.55;
+  opacity: 0.35;
 }
 .simred-map :deep(.leaflet-control-zoom) {
   border: 1px solid #cfccc0;

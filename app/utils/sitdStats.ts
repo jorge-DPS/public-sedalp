@@ -1,99 +1,120 @@
-/** Cálculos del SITD sobre la lista de proyectos publicada. */
-import type { SitdProject, SitdStatus } from "~/composables/useSitdData";
-import { sectorTopics } from "~/data/simredTopics";
+/** Cálculos del SITD sobre la lista de obras publicada. */
+import type { SitdProject } from "~/composables/useSitdData";
 import { advanceLight, type TrafficLight } from "~/utils/simredFormat";
 
-export const lightColor: Record<TrafficLight, string> = { green: "#3F7D58", amber: "#C9962E", red: "#B5473A" };
-export const META = 2 / 3;
+/** Semáforo del SITD: los únicos colores de estado. Gris = sin datos o sin obras. */
+export const lightColor: Record<TrafficLight, string> = { green: "#3F7D58", amber: "#C9A23A", red: "#B4473D" };
+export const grayColor = "#B9BCBF";
+/** Fondo suave de cada color, para las celdas de la matriz. */
+export const lightSoft: Record<TrafficLight, string> = { green: "#DCEBE1", amber: "#F4EBCD", red: "#F3DCD9" };
 
-/** Orden y color de cada estado en la barra apilada. */
-const statusStyle: Record<string, { order: number; color: string }> = {
-  en_ejecucion: { order: 0, color: "#3F7D58" },
-  concluido_cierre: { order: 1, color: "#8DB89B" },
-  en_contratacion: { order: 2, color: "#C9962E" },
-  gestion_financiamiento: { order: 3, color: "#E6CB8C" },
-  sin_inicio_cartera: { order: 4, color: "#D3CFC2" },
-  paralizado_retrasado: { order: 5, color: "#B5473A" },
+export const colorOf = (light: TrafficLight | undefined): string => light ? lightColor[light] : grayColor;
+
+/** Estado de una obra en palabras simples. */
+const statusWords: Record<string, string> = {
+  en_ejecucion: "En marcha",
+  concluido_cierre: "Terminada",
+  en_contratacion: "En contratación",
+  gestion_financiamiento: "Buscando financiamiento",
+  sin_inicio_cartera: "Sin fecha de inicio",
+  paralizado_retrasado: "Paralizada",
 };
+export const statusWord = (project: SitdProject): string => statusWords[project.statusCode] ?? project.status;
 
-export interface SitdStatusRow extends SitdStatus {
-  color: string;
+/**
+ * Temas del SITD. «Proyectos e inversión» es toda la cartera; los demás
+ * reúnen sectores por su nombre en la API.
+ */
+export interface SitdTopic {
+  id: string;
+  label: string;
+  /** Para titulares: «En agua y energía se invierten…». */
+  phrase: string;
+  /** Qué son sus obras: «obras de agua potable y energía eléctrica». */
+  works: string;
+  sectors: readonly string[];
+  /** Su indicador principal todavía no tiene datos: la pestaña queda en gris. */
+  pending?: boolean;
+  /** Qué llegará con el Censo 2024 para este tema. */
+  census?: string;
 }
+export const DEFAULT_TOPIC = "inversion";
+export const sitdTopics: readonly SitdTopic[] = [
+  { id: DEFAULT_TOPIC, label: "Proyectos e inversión", phrase: "", works: "", sectors: [] },
+  { id: "poblacion", label: "Población", phrase: "población", works: "", sectors: [], pending: true },
+  { id: "educacion", label: "Educación", phrase: "educación", works: "educación", sectors: ["Educación"], pending: true },
+  { id: "salud", label: "Salud", phrase: "salud", works: "salud", sectors: ["Salud"], pending: true },
+  {
+    id: "servicios-basicos", label: "Servicios básicos", phrase: "agua y energía", works: "agua potable y energía eléctrica",
+    sectors: ["Agua potable y pozos", "Energía eléctrica"], census: "cuántas familias tienen agua o luz",
+  },
+  { id: "medio-ambiente", label: "Medio ambiente", phrase: "riego y obras hidráulicas", works: "riego y obras hidráulicas", sectors: ["Riego y obras hidráulicas"] },
+  { id: "economia", label: "Economía", phrase: "producción", works: "producción agropecuaria", sectors: ["Producción agropecuaria"] },
+  { id: "turismo", label: "Turismo y cultura", phrase: "turismo y patrimonio", works: "turismo y patrimonio", sectors: ["Turismo y patrimonio"] },
+];
 
-export function statusRows(statuses: readonly SitdStatus[]): SitdStatusRow[] {
-  return statuses
-    .filter((row) => row.count > 0)
-    .map((row) => ({ ...row, color: statusStyle[row.code]?.color ?? (row.light ? lightColor[row.light] : "#A9A9A2") }))
-    .sort((a, b) => (statusStyle[a.code]?.order ?? 9) - (statusStyle[b.code]?.order ?? 9));
-}
+const normalize = (name: string) => name.normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().toLocaleLowerCase("es-BO");
+const sectorIs = (project: SitdProject, names: readonly string[]) => names.some((name) => normalize(name) === normalize(project.sector));
 
-/** Estados contados a partir de la lista de proyectos (para un subconjunto). */
-export function statusesOf(projects: readonly SitdProject[]): SitdStatus[] {
-  const rows = new Map<string, SitdStatus>();
-  for (const project of projects) {
-    const row = rows.get(project.statusCode) ?? { code: project.statusCode, name: project.status, light: project.light, count: 0 };
-    row.count += 1;
-    rows.set(project.statusCode, row);
-  }
-  return [...rows.values()];
-}
+export const projectsOf = (projects: readonly SitdProject[], topic: SitdTopic): SitdProject[] =>
+  topic.id === DEFAULT_TOPIC ? [...projects] : projects.filter((project) => sectorIs(project, topic.sectors));
+
+export const bySectors = (projects: readonly SitdProject[], names: readonly string[]): SitdProject[] =>
+  projects.filter((project) => sectorIs(project, names));
+
+/** Sectores de caminos, de agua y de los temas sociales. */
+export const ROADS = ["Infraestructura vial", "Puentes"];
+export const WATER = ["Agua potable y pozos"];
+export const SOCIAL = ["Agua potable y pozos", "Energía eléctrica", "Salud", "Educación", "Riego y obras hidráulicas", "Turismo y patrimonio"];
 
 export interface Advance {
   total: number;
   advancing: number;
   stalled: number;
+  stalledCost: number;
+  /** Obras que todavía no empiezan (contratación, financiamiento, sin inicio). */
+  waiting: number;
   cost: number;
   light?: TrafficLight;
 }
 
 export function advanceOf(projects: readonly SitdProject[]): Advance {
   const advancing = projects.filter((project) => project.light === "green").length;
+  const stalled = projects.filter((project) => project.light === "red");
   return {
     total: projects.length,
     advancing,
-    stalled: projects.filter((project) => project.light === "red").length,
+    stalled: stalled.length,
+    stalledCost: stalled.reduce((sum, project) => sum + project.cost, 0),
+    waiting: projects.filter((project) => project.light === "amber").length,
     cost: projects.reduce((sum, project) => sum + project.cost, 0),
     light: advanceLight(advancing, projects.length),
   };
 }
 
-export interface TopicAdvance extends Advance {
-  id: string;
-  label: string;
-  icon: string;
-  sectors: { name: string; light?: TrafficLight; total: number }[];
-}
-
-/** Avance por temática; sus sectores llevan su propio semáforo. */
-export function topicAdvance(projects: readonly SitdProject[]): TopicAdvance[] {
-  return sectorTopics.map((topic) => {
-    const own = projects.filter((project) => project.topic === topic.id);
-    const sectors = topic.sectors.map((name) => {
-      const list = own.filter((project) => project.sector.localeCompare(name, "es-BO", { sensitivity: "base" }) === 0);
-      const advancing = list.filter((project) => project.light === "green").length;
-      return { name, total: list.length, light: advanceLight(advancing, list.length) };
-    }).filter((sector) => sector.total > 0);
-    return { id: topic.id, label: topic.label, icon: topic.icon, ...advanceOf(own), sectors };
-  }).filter((row) => row.total > 0);
-}
-
 export type TerritoryKey = "regionIds" | "provinceIds" | "municipalityIds";
 
-/** Avance y monto por territorio. Un proyecto que toca varios cuenta completo en cada uno. */
+/** Avance y monto por territorio. Una obra que toca varios cuenta completa en cada uno. */
 export function advanceBy(projects: readonly SitdProject[], key: TerritoryKey, ids: readonly number[]): Map<number, Advance> {
   return new Map(ids.map((id) => [id, advanceOf(projects.filter((project) => project[key].includes(id)))]));
 }
 
-export function share(part: number, total: number): number {
-  return total > 0 ? part / total : 0;
+export const costOf = (projects: readonly SitdProject[]) => projects.reduce((sum, project) => sum + project.cost, 0);
+
+/** Lista en castellano: «a, b y c». */
+export function listOf(names: readonly string[], last = "y"): string {
+  return names.length < 2 ? (names[0] ?? "") : names.slice(0, -1).join(", ") + ` ${last} ` + names[names.length - 1];
 }
 
-/** Oscurece un color de región hacia el azul institucional para usarlo con texto blanco. */
-export function deepen(hex: string, amount = 0.38): string {
-  const parse = (value: string) => [1, 3, 5].map((index) => Number.parseInt(value.slice(index, index + 2), 16));
-  if (!/^#[0-9a-f]{6}$/i.test(hex)) return "#1D2532";
-  const [r, g, b] = parse(hex);
-  const [nr, ng, nb] = parse("#1D2532");
-  const mix = (a = 0, z = 0) => Math.round(a * (1 - amount) + z * amount).toString(16).padStart(2, "0");
-  return "#" + mix(r, nr) + mix(g, ng) + mix(b, nb);
+const NUMBER_WORDS = ["Ninguno", "Un", "Dos", "Tres", "Cuatro", "Cinco", "Seis", "Siete", "Ocho", "Nueve", "Diez"];
+/** «Tres» para números chicos, cifra para los demás. */
+export const numberWord = (value: number): string => NUMBER_WORDS[value] ?? String(value);
+
+/** Artículo para nombrar una región en una frase: «el Altiplano Norte», «los Yungas», «la región Amazónica». */
+export function regionPhrase(name: string): string {
+  if (/^Altiplano/i.test(name)) return "el " + name;
+  if (/^(Valles|Yungas)/i.test(name)) return "los " + name;
+  return "la región " + name;
 }
+
+export const institutionPhrase = (code: string): string => code === "GADLP" ? "la Gobernación" : code === "ABC" ? "la ABC" : code;
