@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "nuxt": {
+      "commit": "33347c73b1227a4e15ee653fc4d617ac2e820b86",
+      "computedHash": "4c10d4e793c1d7f4308a3b66930d55d6531224ea887ae29d9bcc946cea2c8081",
+      "skillPath": "skills/nuxt/SKILL.md",
+      "source": "antfu/skills",
+      "sourceType": "github"
+    },
+    "vue": {
+      "commit": "33347c73b1227a4e15ee653fc4d617ac2e820b86",
+      "computedHash": "973126c2d026d971177def462808c99b65965b3f88e6769282aa300c214af66f",
+      "skillPath": "skills/vue/SKILL.md",
+      "source": "antfu/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

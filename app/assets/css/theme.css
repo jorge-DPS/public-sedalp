@@ -7,6 +7,17 @@
   --color-brand-gray-light: #989898;
   --color-brand-cream: #f2f0e6;
 
+  /* Tonos del SITD: franja oscura y mapa de regiones */
+  --color-simred-slate: #7d89a0;
+  --color-simred-steel: #5b6b8a;
+  --color-simred-sand-light: #ece3cc;
+  --color-simred-sand: #d9bd7c;
+  --color-simred-sky: #b9c2d5;
+  --color-simred-sand-soft: #c9b882;
+  --color-simred-sand-pale: #e3dabd;
+  --color-simred-up: #2f7a56;
+  --color-simred-down: #b04a42;
+
   /* Alias transitorios para componentes institucionales existentes. */
   --color-sedalp-gray: #6f737a;
   --color-sedalp-yellow: #a78a48;

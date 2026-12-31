@@ -13,8 +13,6 @@ const props = defineProps<{
   catalog: SimredCatalog;
   topic: SimredTopic;
   panel?: SimredPanelData;
-  /** Color de relleno por región en el departamento (semáforo de avance). */
-  fills?: Record<number, string>;
   /** Inversión por región o municipio (MM Bs en bolivianos) para pintar un tema en verdes. */
   costs?: Record<number, number>;
   /** Sin leyenda superpuesta: la página la muestra fuera del mapa. */
@@ -23,7 +21,7 @@ const props = defineProps<{
 const emit = defineEmits<{ select: [id: number] }>();
 
 const host = useTemplateRef<HTMLDivElement>("host");
-const thematic = computed(() => props.costs !== undefined || (!props.fills && props.topic.sectors.length > 0));
+const thematic = computed(() => props.costs !== undefined || props.topic.sectors.length > 0);
 const regionId = computed(() => props.context.level === "region" ? props.context.id : props.context.region?.id);
 
 const levels = computed<ObservatoryBoundaryLevel[]>(() => {
@@ -65,9 +63,6 @@ const legend = computed(() => {
       items: [...classes.value.labels.map((label, index) => ({ label, color: greenScale[index] ?? noDataColor })), { label: "sin proyectos", color: noDataColor }],
       hint: c.level === "department" ? "Clic en una región para entrar." : c.level === "municipality" ? undefined : "Clic en un municipio para ver su ficha.",
     };
-  }
-  if (c.level === "department" && props.fills) {
-    return { title: "Departamento de La Paz", items: [], hint: "Clic en una región para entrar." };
   }
   if (c.level === "department") return { title: "Departamento de La Paz", items: [], hint: "Cada color es una región. Clic en una región para entrar." };
   if (c.level === "region") return { title: c.name, items: [{ label: "Región", color: c.color }, { label: "Límite municipal", color: "#C9C4D2" }], hint: "Clic en un municipio para ver su ficha." };
@@ -113,8 +108,8 @@ function draw(): void {
       const id = observatoryBoundaryId(feature, "region");
       if (id === undefined) continue;
       const name = regionShortName(feature.properties.name);
-      const fill = props.fills?.[id] ?? (thematic.value ? fillFor(id) : territoryColor(feature.properties.color ?? null));
-      add(feature, { color: "#FFFFFF", weight: 1.4, fillColor: fill, fillOpacity: thematic.value ? 0.9 : props.fills ? 0.8 : 0.62, opacity: 1 }, { id, name, fit: true, click: true });
+      const fill = thematic.value ? fillFor(id) : territoryColor(feature.properties.color ?? null);
+      add(feature, { color: "#FFFFFF", weight: 1.4, fillColor: fill, fillOpacity: thematic.value ? 0.9 : 0.62, opacity: 1 }, { id, name, fit: true, click: true });
     }
   } else {
     const ownRegion = regionFeatures.find((feature) => observatoryBoundaryId(feature, "region") === regionId.value);
@@ -173,7 +168,7 @@ function init(element: HTMLDivElement): void {
 // El contenedor puede montarse después del componente (envoltorio de cliente de Nuxt).
 watch(host, (element) => { if (element) init(element); }, { immediate: true, flush: "post" });
 
-watch(() => [props.context.level, props.context.id, props.topic.id, props.panel, props.fills, props.costs, boundaries.value, loading.value], draw);
+watch(() => [props.context.level, props.context.id, props.topic.id, props.panel, props.costs, boundaries.value, loading.value], draw);
 
 onBeforeUnmount(() => {
   resize?.disconnect();

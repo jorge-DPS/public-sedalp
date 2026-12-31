@@ -1,6 +1,24 @@
 @utility content-container {
-  width: min(calc(100% - 2rem), 1240px);
+  width: min(calc(100% - 2 * var(--page-gutter, 1rem)), var(--page-width, 1240px));
   margin-inline: auto;
+}
+
+/* SITD (layout observatorio): en todos los niveles, cabecera, contenido y pie comparten un contenedor más ancho. */
+@utility sitd-wide {
+  --page-width: 1680px;
+  --page-gutter: 1.25rem;
+
+  @media (width >= 48rem) {
+    --page-gutter: 1.5rem;
+  }
+
+  @media (width >= 64rem) {
+    --page-gutter: 2rem;
+  }
+
+  @media (width >= 80rem) {
+    --page-gutter: 2.5rem;
+  }
 }
 
 @utility section-spacing {

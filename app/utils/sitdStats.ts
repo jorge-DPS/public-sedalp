@@ -15,7 +15,7 @@ const statusWords: Record<string, string> = {
   en_ejecucion: "En marcha",
   concluido_cierre: "Terminada",
   en_contratacion: "En contratación",
-  gestion_financiamiento: "Buscando financiamiento",
+  gestion_financiamiento: "Por empezar",
   sin_inicio_cartera: "Sin fecha de inicio",
   paralizado_retrasado: "Paralizada",
 };
@@ -53,6 +53,9 @@ export const sitdTopics: readonly SitdTopic[] = [
   { id: "turismo", label: "Turismo y cultura", phrase: "turismo y patrimonio", works: "turismo y patrimonio", sectors: ["Turismo y patrimonio"] },
 ];
 
+/** Tema abierto por «?tema=»; lo desconocido o pendiente (también el antiguo «resumen») es toda la cartera. */
+export const topicIdOf = (tema: unknown): string => sitdTopics.find((item) => item.id === tema && !item.pending)?.id ?? DEFAULT_TOPIC;
+
 const normalize = (name: string) => name.normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().toLocaleLowerCase("es-BO");
 const sectorIs = (project: SitdProject, names: readonly string[]) => names.some((name) => normalize(name) === normalize(project.sector));
 
@@ -62,17 +65,16 @@ export const projectsOf = (projects: readonly SitdProject[], topic: SitdTopic): 
 export const bySectors = (projects: readonly SitdProject[], names: readonly string[]): SitdProject[] =>
   projects.filter((project) => sectorIs(project, names));
 
-/** Sectores de caminos, de agua y de los temas sociales. */
+/** Sectores de caminos y de agua. */
 export const ROADS = ["Infraestructura vial", "Puentes"];
 export const WATER = ["Agua potable y pozos"];
-export const SOCIAL = ["Agua potable y pozos", "Energía eléctrica", "Salud", "Educación", "Riego y obras hidráulicas", "Turismo y patrimonio"];
 
 export interface Advance {
   total: number;
   advancing: number;
   stalled: number;
   stalledCost: number;
-  /** Obras que todavía no empiezan (contratación, financiamiento, sin inicio). */
+  /** Obras que todavía no empiezan (por contratar o sin inicio). */
   waiting: number;
   cost: number;
   light?: TrafficLight;

@@ -1,23 +1,22 @@
 <script setup lang="ts">
 import type { SitdProject, SitdScope } from "~/composables/useSitdData";
 import type { SitdFigure } from "~/components/sitd/SitdFigures.vue";
-import type { SitdAdvanceRow } from "~/components/sitd/SitdAdvanceTable.vue";
 import type { SitdMatrixItem } from "~/components/sitd/SitdMatrix.vue";
 import type { SitdBar } from "~/components/sitd/SitdBars.vue";
 import type { SitdMissingRow } from "~/components/sitd/SitdMissing.vue";
 import type { SimredCatalog, SimredContext, SimredLink } from "~/types/simred";
 import {
-  DEFAULT_TOPIC, ROADS, SOCIAL, WATER, advanceBy, advanceOf, bySectors, colorOf, costOf, grayColor, institutionPhrase,
-  lightColor, listOf, numberWord, projectsOf, regionPhrase, sitdTopics, type SitdTopic,
+  DEFAULT_TOPIC, ROADS, WATER, advanceBy, advanceOf, bySectors, colorOf, costOf, grayColor, institutionPhrase,
+  lightColor, listOf, numberWord, projectsOf, regionPhrase, type SitdTopic,
 } from "~/utils/sitdStats";
-import { count, mmBs, mmBsShort, percent, ratio, regionShortName } from "~/utils/simredFormat";
+import { count, mmBs, mmBsShort, percent, ratio } from "~/utils/simredFormat";
 
 const props = defineProps<{
   context: SimredContext;
   catalog: SimredCatalog;
   link: SimredLink;
   topic: SitdTopic;
-  /** Cartera del territorio (en el departamento, la del departamento). */
+  /** Cartera del territorio. */
   scope?: SitdScope | null;
   department?: SitdScope | null;
   status: string;
@@ -25,7 +24,8 @@ const props = defineProps<{
 defineEmits<{ retry: [] }>();
 
 const ctx = computed(() => props.context);
-const level = computed(() => ctx.value.level);
+/** El departamento tiene su propia página (SitdDepartment). */
+const level = computed(() => ctx.value.level as Exclude<SimredContext["level"], "department">);
 const whole = computed(() => props.topic.id === DEFAULT_TOPIC);
 const all = computed(() => props.scope?.projects ?? []);
 const works = computed(() => projectsOf(all.value, props.topic));
@@ -36,7 +36,6 @@ const cost = computed(() => whole.value && props.scope ? props.scope.cost : adv.
 const obras = (value: number) => value === 1 ? "obra" : "obras";
 
 const where = computed(() => ({
-  department: "La Paz",
   region: regionPhrase(ctx.value.name),
   province: "la provincia " + ctx.value.name,
   municipality: ctx.value.name,
@@ -45,11 +44,10 @@ const where = computed(() => ({
 const eyebrow = computed(() => {
   const c = ctx.value;
   const parts = {
-    department: ["Departamento de La Paz"],
     region: ["Región " + c.name, count(c.members.length) + " municipios", count(c.provinces.length) + " provincias"],
     province: ["Provincia " + c.name, count(c.members.length) + " municipios", c.region?.name ?? ""],
     municipality: [c.name, c.province ? "Provincia " + c.province.name : "", c.region?.name ?? ""],
-  }[c.level].filter(Boolean);
+  }[level.value].filter(Boolean);
   if (!whole.value) parts.push(props.topic.label);
   return parts.join(" · ");
 });
@@ -58,7 +56,7 @@ const headline = computed(() => {
   if (!total.value) return whole.value ? `En ${where.value} todavía no hay obras registradas` : `En ${where.value} todavía no hay obras de ${props.topic.phrase}`;
   const amount = `${mmBsShort(cost.value)} millones de bolivianos`;
   if (!whole.value) {
-    return level.value === "department" ? `En ${props.topic.phrase} se invierten ${amount}` : `En ${where.value} se invierten ${amount} en ${props.topic.phrase}`;
+    return `En ${where.value} se invierten ${amount} en ${props.topic.phrase}`;
   }
   return `En ${where.value} se invierten ${amount} en ${count(total.value)} ${obras(total.value)}`;
 });
@@ -71,17 +69,13 @@ const roadWords = computed(() => bySectors(works.value, ["Puentes"]).length ? "c
 const lede = computed(() => {
   if (!total.value) return whole.value ? "Cuando la Gobernación o la ABC registren obras aquí, aparecerán en esta página." : "Las demás obras del territorio están en «Proyectos e inversión».";
   if (!whole.value) {
-    const depCost = level.value === "department" ? props.scope?.cost ?? 0 : costOf(all.value);
-    const parts = [`Es el ${percent(cost.value, depCost)} % de todo el dinero invertido en ${level.value === "department" ? "el departamento" : where.value}.`];
+    const parts = [`Es el ${percent(cost.value, costOf(all.value))} % de todo el dinero invertido en ${where.value}.`];
     const sectors = props.topic.sectors.map((name) => ({ name, cost: costOf(bySectors(works.value, [name])) })).sort((a, b) => b.cost - a.cost);
     const top = sectors[0];
     if (sectors.length > 1 && top && share(top.cost) >= 0.5) {
       parts.push(`${share(top.cost) >= 0.75 ? "Casi todo" : "La mayor parte"} (${percent(top.cost, cost.value)} %) va a ${top.name.toLocaleLowerCase("es-BO")}.`);
     }
     return parts.join(" ");
-  }
-  if (level.value === "department") {
-    return `Son obras de la Gobernación y de la ABC (Administradora Boliviana de Carreteras) en las ${count(props.catalog.regions.length)} regiones del departamento.`;
   }
   if (level.value === "municipality") {
     const parts: string[] = [];
@@ -147,14 +141,14 @@ const figures = computed<SitdFigure[]>(() => {
   } else {
     list.push({
       key: "avanza", value: pct + " %", ring,
-      detail: level.value === "department" ? `de las obras ya está en marcha o terminada: ${count(a.advancing)} de ${count(a.total)}` : `de las obras ya está en marcha o terminada (${count(a.advancing)} de ${count(a.total)})`,
+      detail: `de las obras ya está en marcha o terminada (${count(a.advancing)} de ${count(a.total)})`,
     });
     list.push({
       key: "detenidas", value: count(a.stalled), dot: a.stalled ? lightColor.red : grayColor,
-      detail: (a.stalled === 1 ? "obra está detenida" : "obras están detenidas") + (level.value === "department" ? ": paralizadas o retrasadas" : ""),
+      detail: a.stalled === 1 ? "obra está detenida" : "obras están detenidas",
     });
   }
-  if (level.value === "department" || level.value === "municipality") {
+  if (level.value === "municipality") {
     list.push({ key: "caminos", value: percent(roadsShare.value, 1) + " %", detail: `del dinero va a ${roadWords.value}` });
   } else {
     const empty = withoutWorks.value.length;
@@ -164,24 +158,11 @@ const figures = computed<SitdFigure[]>(() => {
 });
 
 /* Gráfico principal. */
-const byShare = (a: SitdAdvanceRow, b: SitdAdvanceRow) =>
-  ratio(b.advance.advancing, b.advance.total) - ratio(a.advance.advancing, a.advance.total) || b.advance.cost - a.advance.cost;
-
-const regionRows = computed<SitdAdvanceRow[]>(() => {
-  const values = advanceBy(works.value, "regionIds", props.catalog.regions.map((item) => item.id));
-  return props.catalog.regions.map((region) => ({
-    id: region.id, name: regionShortName(region.name), advance: values.get(region.id) ?? advanceOf([]), to: props.link("region", region.id),
-  })).sort(byShare);
-});
-
 const matrixItems = computed<SitdMatrixItem[]>(() => ctx.value.members.map((item) => ({
   id: item.id, name: item.name, advance: memberAdvance.value.get(item.id) ?? advanceOf([]), to: props.link("municipality", item.id),
 })));
 
 const bars = computed<SitdBar[]>(() => {
-  if (level.value === "department") {
-    return regionRows.value.map((row) => ({ id: row.id, name: row.name, cost: row.advance.cost, to: row.to })).sort((a, b) => b.cost - a.cost);
-  }
   return matrixItems.value.filter((item) => item.advance.cost > 0)
     .map((item) => ({ id: item.id, name: item.name, cost: item.advance.cost, to: item.to }))
     .sort((a, b) => b.cost - a.cost);
@@ -222,36 +203,14 @@ const missing = computed<SitdMissingRow[]>(() => {
       rows.push({
         key: "espera", color: a.waiting / a.total > 0.5 ? lightColor.red : lightColor.amber,
         title: `${count(a.waiting)} de ${count(a.total)} obras aún no empiezan`,
-        text: "Están en contratación, buscando financiamiento o sin fecha de inicio.", value: count(a.waiting), unit: "obras",
+        text: "Todavía están por empezar.", value: count(a.waiting), unit: "obras",
       });
     }
     if (a.stalled) rows.push({ key: "detenidas", color: lightColor.red, title: `${count(a.stalled)} ${obras(a.stalled)} ${a.stalled === 1 ? "detenida" : "detenidas"}`, text: "Están paralizadas o retrasadas.", ...millions(a.stalledCost) });
-    if ((level.value === "region" || level.value === "province") && withoutWorks.value.length) {
+    if (level.value !== "municipality" && withoutWorks.value.length) {
       rows.push({ key: "municipios", color: grayColor, title: `${count(withoutWorks.value.length)} municipios sin obras de este tema`, text: withoutWorks.value.length <= 5 ? listOf(withoutWorks.value) + "." : "La mayoría de los municipios todavía no tiene obras de este tema.", ...none });
     }
     rows.push({ key: "censo", color: grayColor, title: "Cobertura en los hogares", text: props.topic.census ? "Cuántas familias tienen agua, alcantarillado y luz llegará con el Censo 2024 del INE." : "Los datos de cobertura llegarán con el Censo 2024 del INE.", value: "—", unit: "por incorporar" });
-    return rows.slice(0, 4);
-  }
-
-  if (level.value === "department") {
-    const social = bySectors(all.value, SOCIAL);
-    rows.push({
-      key: "social", color: lightColor.red, title: "Agua, salud y educación tienen poca inversión",
-      text: `Agua, salud, educación, riego y turismo suman solo el ${percent(costOf(social), cost.value)} % del dinero, repartido en ${count(social.length)} obras.`,
-      ...millions(costOf(social)),
-    });
-    if (a.stalled) {
-      const regions = props.catalog.regions.filter((region) => all.value.some((project) => project.light === "red" && project.regionIds.includes(region.id))).length;
-      rows.push({
-        key: "detenidas", color: lightColor.red, title: `${count(a.stalled)} obras detenidas`,
-        text: `Hay obras paralizadas o retrasadas en ${regions === props.catalog.regions.length ? "todas las regiones" : `${count(regions)} de las ${count(props.catalog.regions.length)} regiones`}.`,
-        ...millions(a.stalledCost),
-      });
-    }
-    for (const topic of sitdTopics.filter((item) => item.sectors.length && !projectsOf(all.value, item).length)) {
-      rows.push({ key: "tema-" + topic.id, color: grayColor, title: topic.id === "economia" ? "Producción y empleo" : topic.label, text: "Todavía no hay obras registradas de este tema en el departamento.", ...none });
-    }
-    rows.push({ key: "censo", color: grayColor, title: "Población y servicios en los hogares", text: "Aún no hay datos: llegarán con el Censo 2024 del INE.", value: "—", unit: "por incorporar" });
     return rows.slice(0, 4);
   }
 
@@ -306,28 +265,21 @@ const missing = computed<SitdMissingRow[]>(() => {
       <header class="mt-12">
         <p class="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#8A6D2B]">{{ eyebrow }}</p>
         <h2 class="mt-3 text-[28px] font-semibold leading-[1.3] text-[#1D2532] sm:text-[34px]">{{ headline }}</h2>
-        <p v-if="lede" class="mt-3 text-[16px] leading-relaxed text-[#3E444D]">{{ lede }}</p>
+        <p v-if="lede" class="mt-3 max-w-[60ch] text-[16px] leading-relaxed text-[#3E444D]">{{ lede }}</p>
       </header>
 
       <SitdFigures v-if="figures.length" :items="figures" />
 
       <template v-if="total">
         <template v-if="whole">
-          <SitdAdvanceTable
-            v-if="level === 'department'"
-            title="¿Cómo avanzan las obras en cada región?"
-            lede="Porcentaje de obras de cada región que ya están en marcha o terminadas. Es el mismo color del mapa."
-            column="Región"
-            :rows="regionRows"
-          />
-          <SitdWorks v-else-if="level === 'municipality'" :title="`Sus ${count(works.length)} ${obras(works.length)}`" :projects="works" />
+          <SitdWorks v-if="level === 'municipality'" :title="`Sus ${count(works.length)} ${obras(works.length)}`" :projects="works" />
           <SitdMatrix v-else :items="matrixItems" />
         </template>
         <template v-else>
           <SitdWorks v-if="level === 'municipality'" :title="`Sus ${count(works.length)} ${obras(works.length)} de ${topic.phrase}`" :projects="works" />
           <SitdBars
             v-else
-            :title="level === 'department' ? '¿Cuánto recibe cada región?' : '¿Cuánto recibe cada municipio?'"
+            title="¿Cuánto recibe cada municipio?"
             :lede="`Millones de bolivianos en ${topic.works}. Es el mismo tono del mapa: más oscuro, más inversión.`"
             :rows="bars"
           />
