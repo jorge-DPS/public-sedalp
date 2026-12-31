@@ -1,15 +1,20 @@
-import { sumAges, type CensusAges } from "~/utils/territoryCensus";
+import { sumAges, type MunicipalAges } from "~/utils/territoryCensus";
+
+let loaded: Promise<MunicipalAges[]> | undefined;
 
 /**
- * Habitantes por sexo y edad de un conjunto de municipios (códigos oficiales), por censo.
- * Es el único lugar que sabe de dónde salen: cuando la API los publique por territorio, se cambia solo aquí.
- * El archivo se descarga al abrir un territorio; la página recibe del servidor nada más que la suma.
+ * Habitantes por sexo y edad de un conjunto de municipios, por censo.
+ * El navegador pide la lista una sola vez por visita; el servidor, en cada página, y entrega nada más que la suma.
  */
-export function useCensusAges(codes: () => readonly string[]) {
-  return useAsyncData(() => `sitd:edades:${codes().join("-")}`, async () => {
-    const wanted = codes();
+export function useCensusAges(ids: () => readonly number[]) {
+  const api = useSimredApi();
+  const load = () => api.get<{ data: MunicipalAges[] }>("/public/population/municipalities", {}).then(({ data }) => data);
+  return useAsyncData(() => `sitd:edades:${ids().join("-")}`, async () => {
+    const wanted = ids();
     if (!wanted.length) return null;
-    const { default: ages } = await import("~/data/censusAges.json");
-    return sumAges(ages as CensusAges, wanted);
+    if (import.meta.server) return sumAges(await load(), wanted);
+    // Si falla no se guarda: «Reintentar» vuelve a pedirla.
+    loaded ??= load().catch((error) => { loaded = undefined; throw error; });
+    return sumAges(await loaded, wanted);
   }, { deep: false, lazy: true });
 }

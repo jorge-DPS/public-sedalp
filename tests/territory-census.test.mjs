@@ -1,19 +1,23 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { areaMatrix, municipalYear, municipalRows, mostPeopled, sexMatrix } from "../app/utils/populationStats.ts";
 import { sumAges, territoryCensuses } from "../app/utils/territoryCensus.ts";
 
-const ages = JSON.parse(readFileSync(new URL("../app/data/censusAges.json", import.meta.url)));
-const codes = Object.keys(ages);
 const api = process.env.SIMRED_API ?? "http://127.0.0.1:8000/api/public";
-const get = async (path) => (await fetch(`${api}/${path}`)).json();
-const live = await get("population").then(({ data }) => data, () => undefined);
+const get = async (path) => {
+  const response = await fetch(`${api}/${path}`);
+  const body = await response.text();
+  if (!response.ok) throw new Error(`${path}: ${response.status}`);
+  return JSON.parse(body).data;
+};
+const live = await get("population").catch(() => undefined);
+const skip = !live && "sin API";
+const ages = live && await get("population/municipalities");
+const sum = (list) => list.reduce((all, value) => all + value, 0);
 
-test("the file adds up to the published totals of each census", () => {
-  const totals = sumAges(ages, codes).map((parts) => parts.flat().reduce((sum, value) => sum + value, 0));
-  assert.equal(codes.length, 87);
-  assert.deepEqual(totals, [2349885, 2719344, 3030917]);
+test("the 87 municipalities add up to the published totals of each census", { skip }, () => {
+  assert.equal(new Set(ages.map((item) => item.id)).size, 87);
+  assert.deepEqual(sumAges(ages, ages.map((item) => item.id)).map((parts) => sum(parts.flat())), [2349885, 2719344, 3030917]);
 });
 
 /** Lo que publica la API está completo e igual en lo calculado. */
@@ -22,17 +26,21 @@ function same(own, published, path = "") {
   for (const key of Object.keys(published)) same(own?.[key], published[key], `${path}.${key}`);
 }
 
-test("the 87 municipalities together are exactly the department of the API", { skip: !live && "sin API" }, () => {
-  same(territoryCensuses(live.censuses, live.municipalities, sumAges(ages, codes)), live.censuses);
+test("the 87 municipalities together are exactly the department of the API", { skip }, () => {
+  same(territoryCensuses(live.censuses, live.municipalities, sumAges(ages, ages.map((item) => item.id))), live.censuses);
 });
 
-test("each municipality of the file has the urban and rural people of the API", { skip: !live && "sin API" }, async () => {
-  const catalog = (await Promise.all([1, 2].map((page) => get(`municipalities?per_page=50&page=${page}`)))).flatMap((page) => page.data);
-  for (const { id, official_code: code, name } of catalog) {
-    const published = live.municipalities.find((item) => item.id === id).censuses;
-    const sum = (list) => list.reduce((all, value) => all + value, 0);
-    assert.deepEqual(sumAges(ages, [code]).map(([a, b, c, d]) => [sum(a) + sum(b), sum(c) + sum(d)]), published.map((item) => [item.urban, item.rural]), name);
+test("each municipality has the same urban and rural people in both routes", { skip }, () => {
+  for (const { id, name, censuses } of live.municipalities) {
+    assert.deepEqual(sumAges(ages, [id]).map(([a, b, c, d]) => [sum(a) + sum(b), sum(c) + sum(d)]), censuses.map((item) => [item.urban, item.rural]), name);
   }
+});
+
+test("ages are added by area and sex, and a missing municipality is an error", () => {
+  const list = (value) => Array(20).fill(value);
+  const item = (id, k) => ({ id, official_code: null, censuses: [{ year: 2024, urban: { men: list(k), women: list(2 * k) }, rural: { men: list(3 * k), women: list(4 * k) } }] });
+  assert.deepEqual(sumAges([item(1, 1), item(2, 10), item(3, 100)], [1, 3]), [[101, 202, 303, 404].map(list)]);
+  assert.throws(() => sumAges([item(1, 1)], [1, 2]));
 });
 
 const department = [2001, 2012, 2024].map((year, index) => ({ year, reference_date: ["2001-09-05", "2012-11-21", "2024-03-23"][index], source: "INE" }));

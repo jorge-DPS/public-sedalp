@@ -1,12 +1,13 @@
 /**
  * Censos de una región, provincia o municipio con la misma forma que los del departamento en la API.
- * Total, urbana y rural salen de la API; sexo y edades, de `app/data/censusAges.json`.
+ * Total, urbana y rural salen de `/public/population`; sexo y edades, de `/public/population/municipalities`.
  */
 import type { Population } from "~/composables/usePopulation";
 
 type Census = Population["censuses"][number];
-/** Por censo (2001, 2012 y 2024): hombres y mujeres urbanos, y hombres y mujeres rurales, en 20 grupos de cinco años. Vacío es cero. */
-export type CensusAges = Record<string, number[][][]>;
+interface Ages { men: number[]; women: number[] }
+/** Un municipio en la API: habitantes por censo, área y sexo en 20 grupos de cinco años. */
+export interface MunicipalAges { id: number; official_code: string | null; censuses: { year: number; urban: Ages; rural: Ages }[] }
 
 const GROUPS = Array.from({ length: 20 }, (_, index) => index === 19 ? "95+" : `${index * 5}-${index * 5 + 4}`);
 const add = (lists: readonly (readonly number[])[]): number[] => GROUPS.map((_group, index) => lists.reduce((sum, list) => sum + (list[index] ?? 0), 0));
@@ -15,9 +16,13 @@ const sum = (list: readonly number[], from = 0, to = 100): number => list.slice(
 const ratio = (part: number, total: number): number => total ? Math.round(part / total * 100) / 100 : NaN;
 const percentage = (part: number, total: number): number => ratio(part * 100, total);
 
-/** Edades de varios municipios sumadas, por censo. */
-export const sumAges = (ages: CensusAges, codes: readonly string[]): number[][][] =>
-  [0, 1, 2].map((census) => [0, 1, 2, 3].map((part) => add(codes.map((code) => ages[code]?.[census]?.[part] ?? []))));
+/** Edades de varios municipios sumadas: por censo, hombres y mujeres urbanos, y hombres y mujeres rurales. Si falta uno, la suma sería falsa: se avisa. */
+export function sumAges(ages: readonly MunicipalAges[], ids: readonly number[]): number[][][] {
+  const own = ages.filter((item) => ids.includes(item.id));
+  if (own.length !== ids.length) throw new Error("La API no publica sexo y edades de todos los municipios del territorio.");
+  return (own[0]?.censuses ?? []).map((_census, index) => (["urban", "rural"] as const).flatMap((area) =>
+    (["men", "women"] as const).map((sex) => add(own.map((item) => item.censuses[index]![area][sex])))));
+}
 
 export function territoryCensuses(department: readonly Census[], municipalities: Population["municipalities"] = [], ages: readonly number[][][]): Census[] {
   let before: Census | undefined;

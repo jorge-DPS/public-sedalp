@@ -18,9 +18,9 @@ const topic = computed(() => props.topic ?? activeTopics[0]!);
 const topicLink = (id: string) => props.link(props.level, props.facts.id, id);
 const visit = (id: number) => props.link("municipality", id);
 
-/* Población: total, urbana y rural de la API; sexo y edades, de useCensusAges. */
-const { data: ages, status: agesStatus, refresh: reloadAges } = useCensusAges(() => props.facts.codes);
+/* Población: el total y las áreas llegan con la página; sexo y edades, de useCensusAges. */
 const own = computed(() => props.level === "municipality" ? [props.facts.id] : props.facts.municipalities.map((item) => item.id));
+const { data: ages, status: agesStatus, refresh: reloadAges } = useCensusAges(() => own.value);
 const place = computed(() => {
   const { censuses, municipalities = [] } = props.population ?? {};
   if (!censuses || !ages.value) return undefined;

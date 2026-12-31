@@ -29,7 +29,7 @@ test("regions go from north to south with their surface, people and municipaliti
 
 test("a province adds up its municipalities and a municipality is compared with its neighbours", () => {
   const [, aroma] = territoryFacts("province", catalog, people, surface);
-  assert.deepEqual([aroma.name, aroma.km2, aroma.people, aroma.codes], ["Aroma", 15.4, 150, ["c2", "c1"]]);
+  assert.deepEqual([aroma.name, aroma.km2, aroma.people], ["Aroma", 15.4, 150]);
   const [apolo, ayo, ixiamas] = territoryFacts("municipality", catalog, people, surface);
   assert.deepEqual(ayo.municipalities.map((item) => item.name), ["Ayo Ayo", "Umala"]);
   assert.deepEqual([ayo.province.name, ayo.region.name], ["Aroma", "Altiplano Sur"]);

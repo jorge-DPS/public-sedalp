@@ -25,8 +25,6 @@ export interface TerritoryFacts extends Place {
   icon?: string;
   /** Sin dato mientras la API de población no responda. */
   people?: number;
-  /** Códigos oficiales de sus municipios. */
-  codes: string[];
   /** Los suyos en una región o provincia; en un municipio, los de su provincia o, si está solo en ella, los de su región. */
   municipalities: Place[];
   /** Solo en municipios. */
@@ -54,7 +52,7 @@ export function territoryFacts(level: TerritoryKind, catalog: Catalog, populatio
     const known = codes.length === own.length && codes.every((code) => code in surface);
     const km2 = known && own.length ? codes.reduce((sum, code) => sum + surface[code]!, 0) : undefined;
     return {
-      id, name, km2, share: km2 && km2 / whole, of: `${LEVELS[level].of} ${name}`, codes, municipalities: places(mates),
+      id, name, km2, share: km2 && km2 / whole, of: `${LEVELS[level].of} ${name}`, municipalities: places(mates),
       people: own.length && own.every((item) => people.has(item.id)) ? own.reduce((sum, item) => sum + people.get(item.id)!, 0) : undefined,
     };
   };

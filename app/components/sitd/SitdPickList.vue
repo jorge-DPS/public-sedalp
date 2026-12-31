@@ -42,7 +42,7 @@ const summary = (item: TerritoryFacts) => territorySummary(item).map((fact) => `
       <NuxtLink
         :to="to(item.id)"
         :data-territory="item.id"
-        :class="['flex h-full items-center gap-5 text-xl font-semibold leading-tight transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-copper-dark lg:h-[84px] lg:text-[21px] xl:h-[92px] xl:text-[25px]', active === undefined || active === item.id ? 'text-brand-navy' : 'text-[#8d929b]']"
+        :class="['flex h-[72px] items-center gap-5 text-xl font-semibold leading-tight transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-copper-dark lg:h-[84px] lg:text-[21px] xl:h-[92px] xl:text-[25px]', active === undefined || active === item.id ? 'text-brand-navy' : 'text-[#8d929b]']"
         v-on="point(item.id)"
         @click.capture="tap($event, item.id)"
       >

@@ -173,8 +173,10 @@ Los tres niveles usan la misma página, `app/pages/simred/[nivel]/[[id]].vue`, y
 - Población reutiliza `SitdPopulation` con `place`. Departamental no lo pasa y queda igual.
 - Proyectos: `SitdPlaceProjects`. Los estados se escriben con los cuatro grupos de `departmentStats`.
 
-### Datos que la API aún no entrega por territorio
+### Datos por territorio
 
-`/public/population` da sexo y edades solo del departamento. Mientras tanto salen de `app/data/censusAges.json` (INE, censos 2001, 2012 y 2024, del archivo con que el backend carga sus tablas) y la superficie de `app/data/municipalSurface.json` (calculada con los límites publicados; no es la oficial). Ambos se generan con `node scripts/make-territory-data.mjs`. El único punto de acceso a sexo y edades es `composables/useCensusAges.ts`: cuando la API los publique, se cambia ahí. Total, urbana y rural siempre se leen de la API.
+Sexo y edades de cada municipio salen de `/public/population/municipalities` (`composables/useCensusAges.ts`), y la página los suma para provincias y regiones. **Publicar primero el backend y después la web**: sin esa ruta, Población muestra el aviso de error con «Reintentar» en regiones, provincias y municipios.
 
-`tests/territory-census.test.mjs` comprueba, con el backend encendido, que los 87 municipios suman exactamente lo que publica la API; sin backend omite esas dos pruebas.
+La API aún no entrega la superficie: sale de `app/data/municipalSurface.json` (calculada con los límites publicados; no es la oficial) y se genera con `node scripts/make-territory-data.mjs`.
+
+`tests/territory-census.test.mjs` comprueba, con el backend encendido, que los 87 municipios suman exactamente lo que publica la API; sin backend omite esas tres pruebas.
